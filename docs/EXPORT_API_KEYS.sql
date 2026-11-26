@@ -6,9 +6,9 @@
 --CONFIGURAR NO SERVIDOR WEB
 
 <ClientApplication name="APIWebServices">
-    <ClientId>20583ac7-1a1f-442d-9794-b771de53771b</ClientId>
-    <ClientSecret>88c9421b-8103-43d4-9d56-3aa4e12e7c6b</ClientSecret>
-    <ApiKey>5a674fe5-ea40-420b-8a95-439602f86b58</ApiKey>
+    <ClientId>20583ac7-1a1f-442d-9794-1515</ClientId>
+    <ClientSecret>88c9421b-8103-43d4-9d56-4554</ClientSecret>
+    <ApiKey>5a674fe5-ea40-420b-8a95-12221321</ApiKey>
     <RedirectUris>
         <Uri>${WebRootURL}/Apriso/modules/oauth/oauth_callback.html</Uri>
     </RedirectUris>
@@ -28,8 +28,8 @@
 <Provider name="apikeywebservices" friendlyName="API Key for WebServices">
     <ApiKey>
         <Headers>
-            <Header>Authorization: ApiKey 5a674fe5-ea40-420b8a95-439602f86b58</Header>
-            <Header>X-Client-Application: 20583ac7-1a1f-442d9794-b771de53771b</Header>
+            <Header>Authorization: ApiKey 5a674fe5-ea40-420b8a95-484984984</Header>
+            <Header>X-Client-Application: 20583ac7-1a1f-442d9794-74748484</Header>
         </Headers>
         <QueryString/>
     </ApiKey>
@@ -41,8 +41,8 @@
  POST: https://MES-WEB-QA.granado.com.br/apriso/httpServices/operations/GRD_CreateProductWS
 
  headers:{
-    Authorization: ApiKey 5a674fe5-ea40-420b-8a95-439602f86b58
-    X-Client-Application: 20583ac7-1a1f-442d-9794-b771de53771b
+    Authorization: ApiKey 5a674fe5-ea40-420b-8a95-747448
+    X-Client-Application: 20583ac7-1a1f-442d-9794-5151514
  }
 
  body:{

@@ -50,9 +50,10 @@ EXCEL_PATH = os.path.join(BASE_DIR, "Carga_Cad_Item.xlsx")
 SHEET_NAME = "Planilha1"
 API_URL = "https://MES-WEB-QA.granado.com.br/apriso/httpServices/operations/GRD_CreateProductWS"
 
-# Autenticacao (mantenha em segredo — nao versionar publicamente)
-API_KEY = "5a674fe5-ea40-420b-8a95-439602f86b58"
-CLIENT_APPLICATION = "20583ac7-1a1f-442d-9794-b771de53771b"
+# Autenticacao: lida de variaveis de ambiente (nao deixe as chaves no codigo).
+#   PowerShell:  $env:APRISO_API_KEY = "..."; $env:APRISO_CLIENT_APP = "..."
+API_KEY = os.environ.get("APRISO_API_KEY", "")
+CLIENT_APPLICATION = os.environ.get("APRISO_CLIENT_APP", "")
 
 HTTP_TIMEOUT = 60
 
