@@ -22,3 +22,4 @@ Apriso - Scale Class
 Apriso - Equipments
 Apriso - Reason Code
 Apriso - Checklist
+Apriso - Sequences
