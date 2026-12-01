@@ -12867,6 +12867,53 @@ GranadoQuantityPopup.<span class="tk-attr">show</span>({ type: <span class="tk-s
   });
 <span class="tk-tag">&lt;/script&gt;</span></pre>
 
+        <h2 class="gd-h2">Posição da ação no mobile (<code>actionPositionOnMobile</code>)</h2>
+        <p class="gd-lead">
+          No layout <strong>mobile</strong> (um item por vez), o botão de ação da linha fica, por padrão,
+          <strong>por último</strong>, abaixo dos campos. Com <code>actionPositionOnMobile</code> ele pode ir para o
+          <code>"top"</code> (ao lado do título da característica) ou para o <code>"side"</code> (ao lado do campo
+          Valor; com <code>show-value="false"</code>, ao lado do Check). No layout <strong>web</strong> (tabela) nada muda.
+          Nos exemplos abaixo o mobile é forçado com <code>mobileBreakpoint: 9999</code> para ver no desktop.
+        </p>
+        <div class="gd-demo" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="gd-codebtn" type="button" aria-label="Ver código" title="Ver código" onclick="gdOpenSnip(this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></button>
+          <button type="button" onclick="docCklAcaoMobile('')" style="font:700 13px/1.4 'Poppins',system-ui,Arial,sans-serif;padding:9px 16px;border:1px solid #1F7A3D;border-radius:7px;background:#1F7A3D;color:#fff;cursor:pointer">📱 Padrão (por último)</button>
+          <button type="button" onclick="docCklAcaoMobile('top')" style="font:700 13px/1.4 'Poppins',system-ui,Arial,sans-serif;padding:9px 16px;border:1px solid #1F7A3D;border-radius:7px;background:#1F7A3D;color:#fff;cursor:pointer">📱 top</button>
+          <button type="button" onclick="docCklAcaoMobile('side')" style="font:700 13px/1.4 'Poppins',system-ui,Arial,sans-serif;padding:9px 16px;border:1px solid #1F7A3D;border-radius:7px;background:#1F7A3D;color:#fff;cursor:pointer">📱 side</button>
+        </div>
+        <script>
+          function docCklAcaoMobile(pos) {
+            GranadoChecklistPopup.show({
+              title: '⚖️ Verificação de Balança', subtitle: 'BAL-014 · actionPositionOnMobile: ' + (pos ? '"' + pos + '"' : 'padrão'),
+              mobileBreakpoint: 9999,          // só p/ a demo: força o layout mobile no desktop
+              actionPositionOnMobile: pos,
+              data: [
+                { id: 'p1', caracteristica: 'Peso Padrão 01 · 10,000 kg', valor: '', status: null, observacao: '',
+                  acao: { text: '🔌 Ler', title: 'Ler da balança', onClick: function (ctx) { ctx.setValor('10,002'); } } },
+                { id: 'p2', caracteristica: 'Peso Padrão 02 · 11,000 kg', valor: '', status: null, observacao: '',
+                  acao: { text: '🔌 Ler', title: 'Ler da balança', onClick: function (ctx) { ctx.setValor('11,001'); } } }
+              ],
+              verifiedBy: 'J. Santos · Mat. 00412',
+              onConfirm: function (d) { console.log('confirm →', d); console.table(d.rows); }
+            });
+          }
+        </script>
+        <pre class="gd-code gd-snip"><span class="tk-tag">&lt;script&gt;</span>
+  GranadoChecklistPopup.<span class="tk-attr">show</span>({
+    title: <span class="tk-str">'⚖️ Verificação de Balança'</span>,
+    actionPositionOnMobile: <span class="tk-str">'top'</span>,   <span class="tk-comment">// '' (padrão: por último) | 'top' | 'side'</span>
+    data: [
+      { id: <span class="tk-str">'p1'</span>, caracteristica: <span class="tk-str">'Peso Padrão 01 · 10,000 kg'</span>, valor: <span class="tk-str">''</span>, status: <span class="tk-keyword">null</span>,
+        acao: { text: <span class="tk-str">'🔌 Ler'</span>, title: <span class="tk-str">'Ler da balança'</span>,
+                onClick: <span class="tk-keyword">function</span> (ctx) { ctx.setValor(<span class="tk-str">'10,002'</span>); } } }
+    ]
+  });
+<span class="tk-tag">&lt;/script&gt;</span>
+
+<span class="tk-comment">&lt;!-- Declarativo (HTML) --&gt;</span>
+<span class="tk-tag">&lt;granado-checklist-popup</span> <span class="tk-attr">actionPositionOnMobile</span>=<span class="tk-str">"side"</span> <span class="tk-attr">title</span>=<span class="tk-str">"Verificação"</span>
+  <span class="tk-attr">data</span>=<span class="tk-str">'[{"id":"p1","caracteristica":"Peso Padrão 01","valor":"","acao":"🔌 Ler"}]'</span><span class="tk-tag">&gt;&lt;/granado-checklist-popup&gt;</span></pre>
+
         <h2 class="gd-h2">Validação antes de fechar (<code>onValidate</code>)</h2>
         <p class="gd-lead">
           O <code>onValidate</code> roda <strong>ao clicar em "Confirmar"</strong>, recebe o
@@ -12994,6 +13041,8 @@ GranadoQuantityPopup.<span class="tk-attr">show</span>({ type: <span class="tk-s
             <tr><td class="col-name">checklist-code</td><td class="col-type">string</td><td class="col-desc">Código do checklist (em JS: <code>.checklistCode</code>). Devolvido no <code>detail</code> do evento <code>confirm</code>.</td></tr>
             <tr><td class="col-name">close-on-backdrop</td><td class="col-type">boolean</td><td class="col-desc"><code>"true"</code> permite <strong>fechar ao clicar fora</strong> (backdrop). Por padrão (default <code>false</code>) <strong>não fecha</strong> ao clicar fora. Em JS: <code>.closeOnBackdrop</code>. O ✕ e o botão Cancelar sempre fecham.</td></tr>
             <tr><td class="col-name">show-value</td><td class="col-type">boolean</td><td class="col-desc"><code>"false"</code> <strong>oculta a coluna Valor</strong> — checklist só com <strong>Característica + Check</strong> (Observação/Ação seguem opcionais). Default <code>true</code>. Em JS: <code>.showValue</code>. Sem a coluna, os limites são ignorados no render (cada linha usa o checkbox).</td></tr>
+            <tr><td class="col-name">actionPositionOnMobile</td><td class="col-type">"" | "top" | "side"</td><td class="col-desc">Posição do <strong>botão de ação</strong> da linha <strong>só no layout mobile</strong>. Vazio ou <code>"default"</code>: <strong>por último</strong>, abaixo dos campos (padrão). <code>"top"</code>: no topo, <strong>ao lado do título</strong> da característica. <code>"side"</code>: <strong>ao lado do campo Valor</strong> (com <code>show-value="false"</code>, ao lado do Check). No layout web não muda nada. Em JS: <code>.actionPositionOnMobile</code>.</td></tr>
+            <tr><td class="col-name">mobile-breakpoint</td><td class="col-type">number</td><td class="col-desc">Largura máxima (px) em que o popup usa o layout <strong>mobile</strong> (um item por vez). Default <code>768</code>. No <code>show()</code>: <code>mobileBreakpoint</code>.</td></tr>
             <tr><td class="col-name">open</td><td class="col-type">string</td><td class="col-desc"><code>open="false"</code> inicia oculto. Use <code>open()</code>/<code>close()</code>.</td></tr>
             <tr><td class="col-name">onConfirm</td><td class="col-type">string (JS)</td><td class="col-desc">Handler inline ao confirmar. Recebe <code>event</code> e <code>detail</code>.</td></tr>
             <tr><td class="col-name">onValidate</td><td class="col-type">função / string (JS)</td><td class="col-desc"><strong>Validação síncrona</strong> ao clicar em <em>Confirmar</em>. Recebe o <strong>mesmo <code>detail</code></strong> do <code>confirm</code> (<code>checklistId</code>, <code>checklistCode</code>, <code>verifiedBy</code>, <code>dateTime</code>, <code>rows[]</code>) e <strong>deve retornar</strong> <code>{ valid: true|false, message }</code> (ou <code>true</code>/<code>false</code>). <code>valid:true</code> → o popup fecha normalmente (segue o <code>confirm</code>); <code>valid:false</code> → o popup <strong>continua aberto</strong> e exibe a <code>message</code>. Em JS use a propriedade <code>.onValidate</code> (função); como atributo é string JS que <code>return</code> o objeto.</td></tr>

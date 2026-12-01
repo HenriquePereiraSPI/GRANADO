@@ -61,6 +61,12 @@
                           Default: "true" (mostra o Valor). Em JS use .showValue.
                           Com a coluna oculta, os limites (limiteInferior/Superior) são
                           ignorados no render do Check — cada linha usa o checkbox marcável.
+     actionPositionOnMobile - posição do botão de ação (acao) SÓ no layout MOBILE:
+                          "" / "default" -> por último, abaixo dos campos (padrão)
+                          "top"          -> no topo, ao lado do título da característica
+                          "side"         -> ao lado do campo Valor (com show-value="false",
+                                            ao lado do Check)
+                          No layout WEB (tabela) não muda nada. Em JS use .actionPositionOnMobile.
      close-on-backdrop  - "true" permite fechar o popup ao clicar fora (backdrop).
                           Default: NÃO fecha ao clicar fora. Em JS use .closeOnBackdrop.
                           (O ✕ e o botão Cancelar sempre fecham.)
@@ -91,7 +97,8 @@
 
    ── API estática
      GranadoChecklistPopup.show({ title, subtitle, headerInformation, data,
-                                  verifiedBy, dateTime, confirmText, onConfirm, onValidate })
+                                  verifiedBy, dateTime, confirmText, actionPositionOnMobile,
+                                  mobileBreakpoint, onConfirm, onValidate })
 
    ── Exemplo
    <script src="[AprisoScripts]/WebComponents/granado-checklist-popup.js"></script>
@@ -130,7 +137,7 @@ if (!customElements.get('granado-checklist-popup')) {
   const MONO = "'Arial',Helvetica,sans-serif";   // números/códigos e tabelas (--font-m)
 
   class GranadoChecklistPopup extends HTMLElement {
-    static get observedAttributes() { return ['title', 'subtitle', 'header-information', 'data', 'verified-by', 'date-time', 'confirm-text', 'checklist-id', 'checklist-code', 'close-on-backdrop', 'show-value', 'mobile-breakpoint', 'open']; }
+    static get observedAttributes() { return ['title', 'subtitle', 'header-information', 'data', 'verified-by', 'date-time', 'confirm-text', 'checklist-id', 'checklist-code', 'close-on-backdrop', 'show-value', 'mobile-breakpoint', 'actionpositiononmobile', 'open']; }
 
     // ------------------------------------------------------------
     // API estática
@@ -144,6 +151,8 @@ if (!customElements.get('granado-checklist-popup')) {
       if (opts.dateTime != null) el.setAttribute('date-time', String(opts.dateTime));
       if (opts.confirmText != null) el.setAttribute('confirm-text', String(opts.confirmText));
       if (opts.showValue != null) el.setAttribute('show-value', opts.showValue ? 'true' : 'false');
+      if (opts.actionPositionOnMobile != null) el.setAttribute('actionpositiononmobile', String(opts.actionPositionOnMobile));
+      if (opts.mobileBreakpoint != null) el.setAttribute('mobile-breakpoint', String(opts.mobileBreakpoint));
       if (opts.checklistId != null) el.setAttribute('checklist-id', String(opts.checklistId));
       if (opts.checklistCode != null) el.setAttribute('checklist-code', String(opts.checklistCode));
       if (opts.closeOnBackdrop != null) el.setAttribute('close-on-backdrop', opts.closeOnBackdrop ? 'true' : 'false');
@@ -212,6 +221,16 @@ if (!customElements.get('granado-checklist-popup')) {
     // Mostra a coluna "Valor"? Default: true. "false" -> checklist só com o Check.
     get showValue() { return this.getAttribute('show-value') !== 'false'; }
     set showValue(v) { this.setAttribute('show-value', v ? 'true' : 'false'); }
+
+    // Posição do botão de ação no layout MOBILE: '' (default, por último) | 'top' | 'side'.
+    get actionPositionOnMobile() {
+      const v = String(this.getAttribute('actionpositiononmobile') || '').trim().toLowerCase();
+      return (v === 'top' || v === 'side') ? v : '';
+    }
+    set actionPositionOnMobile(v) {
+      if (v == null || v === '') this.removeAttribute('actionpositiononmobile');
+      else this.setAttribute('actionpositiononmobile', String(v));
+    }
 
     // Fechar ao clicar fora? Default: false (não fecha). Só fecha com "true".
     _closeOnBackdrop() { return this.getAttribute('close-on-backdrop') === 'true'; }
@@ -455,6 +474,7 @@ if (!customElements.get('granado-checklist-popup')) {
       if (dateTime) metaParts.push('🕒 ' + this._esc(dateTime));
       const metaLine = metaParts.length ? `<div style="font:600 11px/1.45 ${FONT};color:${TEXT3};margin-top:5px">${metaParts.join(' · ')}</div>` : '';
       const showValue = this.getAttribute('show-value') !== 'false';
+      const actionPos = this.actionPositionOnMobile;   // '' (por último) | 'top' | 'side'
       const rows = (this.data || []).map((r) => this._normRow(r));
       this._normRows = rows;
       this._step = 0;   // wizard: sempre começa no 1º item
@@ -471,15 +491,26 @@ if (!customElements.get('granado-checklist-popup')) {
         const valInit = r.hasLimits ? this._sanitizeDecimal(r.valor != null ? r.valor : '') : (r.valor != null ? r.valor : '');
         const leitura = `<input data-role="leitura" data-idx="${i}" data-manual="false"${r.hasLimits ? ' data-decimal="true" inputmode="decimal"' : ''} type="text" value="${this._esc(valInit)}" style="${inpBase}">`;
         const autoStatus = r.hasLimits && showValue;
-        const valorBlock = showValue ? `<div style="margin-top:12px"><span style="${lbl}">Valor</span>${leitura}</div>` : '';
+        // Botão de ação: posição conforme actionPositionOnMobile ("" = por último | "top" | "side").
+        const acaoBtn = (extra) => `<button type="button" data-role="rowbtn" data-ghost="true" data-idx="${i}"${r.acao.title ? ` title="${this._esc(r.acao.title)}"` : ''} style="height:auto !important;min-height:0 !important;position:relative;overflow:hidden;box-sizing:border-box;font:700 13px/1.1 ${FONT};padding:10px 14px;border:1px solid ${BORDER2};border-radius:8px;background:transparent;color:${TEXT2};cursor:pointer;transition:transform .1s ease,border-color .15s ease,color .15s ease;${extra}">${this._esc(r.acao.text)}</button>`;
+        const acaoTop = !!r.acao && actionPos === 'top';
+        const acaoSide = !!r.acao && actionPos === 'side';
+        const comAcaoAoLado = (campo) => `<div style="display:flex;gap:8px;align-items:stretch"><div style="flex:1;min-width:0">${campo}</div>${acaoBtn('flex:0 0 auto;white-space:nowrap')}</div>`;
+        // "side": ao lado do Valor; sem a coluna Valor (show-value="false"), ao lado do Check.
+        const valorBlock = showValue ? `<div style="margin-top:12px"><span style="${lbl}">Valor</span>${acaoSide ? comAcaoAoLado(leitura) : leitura}</div>` : '';
         const checkControl = autoStatus
           ? `<span data-role="status" data-idx="${i}" title="Automático (limites informados)">${this._statusBadge(this._okOf(r.valor, r))}</span>`
           : this._checkBox(i, r.status, 34);
-        const checkBlock = `<div style="margin-top:12px"><span style="${lbl}">${autoStatus ? 'Status' : 'Check'}</span><div style="box-sizing:border-box;width:100%;min-height:44px;padding:4px 12px;border:1px dashed ${BORDER};border-radius:8px;background:#fff;display:flex;align-items:center">${checkControl}</div></div>`;
+        const checkBox = `<div style="box-sizing:border-box;width:100%;min-height:44px;padding:4px 12px;border:1px dashed ${BORDER};border-radius:8px;background:#fff;display:flex;align-items:center">${checkControl}</div>`;
+        const checkBlock = `<div style="margin-top:12px"><span style="${lbl}">${autoStatus ? 'Status' : 'Check'}</span>${acaoSide && !showValue ? comAcaoAoLado(checkBox) : checkBox}</div>`;
         const obsBlock = (hasObservacao && r.observacao != null) ? `<div style="margin-top:12px"><span style="${lbl}">Observação</span><input data-role="obs" data-idx="${i}" type="text" value="${this._esc(r.observacao)}" style="${inpBase}"></div>` : '';
-        const acaoBlock = r.acao ? `<div style="margin-top:12px"><button type="button" data-role="rowbtn" data-ghost="true" data-idx="${i}"${r.acao.title ? ` title="${this._esc(r.acao.title)}"` : ''} style="height:auto !important;min-height:0 !important;position:relative;overflow:hidden;width:100%;box-sizing:border-box;font:700 13px/1.1 ${FONT};padding:10px 14px;border:1px solid ${BORDER2};border-radius:8px;background:transparent;color:${TEXT2};cursor:pointer;transition:transform .1s ease,border-color .15s ease,color .15s ease">${this._esc(r.acao.text)}</button></div>` : '';
+        const acaoBlock = (r.acao && !acaoTop && !acaoSide) ? `<div style="margin-top:12px">${acaoBtn('width:100%')}</div>` : '';
+        const titulo = `${r.caracteristica != null ? r.caracteristica : ''}${showValue ? this._limitsLabel(r) : ''}`;
+        const tituloBlock = acaoTop
+          ? `<div style="display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0;font-weight:800;color:${TEXT};font-size:14px;line-height:1.35">${titulo}</div>${acaoBtn('flex:0 0 auto;white-space:nowrap')}</div>`
+          : `<div style="font-weight:800;color:${TEXT};font-size:14px;line-height:1.35">${titulo}</div>`;
         const cardInner = `<div style="border:1px solid ${BORDER};border-radius:10px;padding:14px;background:${SURFACE}">` +
-          `<div style="font-weight:800;color:${TEXT};font-size:14px;line-height:1.35">${r.caracteristica != null ? r.caracteristica : ''}${showValue ? this._limitsLabel(r) : ''}</div>` +
+          tituloBlock +
           valorBlock + checkBlock + obsBlock + acaoBlock +
         `</div>`;
         return `<div data-role="wiz-item" data-idx="${i}" style="display:${i === 0 ? 'block' : 'none'}">${cardInner}</div>`;
