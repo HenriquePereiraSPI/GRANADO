@@ -14,8 +14,16 @@
        quando disponível; sem ele, cai no alert() nativo. -->
   <script src="../WebComponents/granado-message-popup.js"></script>
 
+  <!-- Dependências do granado-pesagem-popup (moldura e botões) -->
+  <script src="../WebComponents/granado-empty-popup.js"></script>
+  <script src="../WebComponents/granado-button.js"></script>
+
   <!-- ===== Pesagem ===== -->
   <script src="./Pesagem/granado-pesagem-reetiquetar-popup.js"></script>
+  <script src="./Pesagem/granado-pesagem-popup.js"></script>
+  <script src="./Pesagem/granado-pesagem-popup-grande-volume.js"></script>
+  <script src="./Pesagem/granado-pesagem-popup-leitura.js"></script>
+  <script src="./Pesagem/granado-auth-popup.js"></script>
 
   <style>
     html,
@@ -331,6 +339,34 @@
       color: #5A4A20;
       margin: 10px 0;
     }
+
+    /* ------------------------------------------------------------
+       SÓ PARA OS EXEMPLOS DESTA PÁGINA.
+       Os cards de gaiola (.cpt-gaiola-card*) e as classes .cpt-pmodal* /
+       .cpt-gaiola-* NÃO têm estilo no componente: no cockpit eles vêm do
+       index.css (escopado em #cpt-root). Aqui os exemplos ficam dentro de um
+       .gd-cpt-host, e este bloco é uma aproximação para a documentação ficar
+       legível — não é a fonte da verdade do visual.
+       ------------------------------------------------------------ */
+    .gd-cpt-host .cpt-gaiola-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+    .gd-cpt-host .cpt-gaiola-grid-mobile { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .gd-cpt-host .cpt-gaiola-card { position: relative; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 96px; padding: 12px 8px 10px; border: 2px solid #D6CDA4; border-radius: 10px; background: #FDFAF1; color: #5A6B5E; cursor: pointer; text-align: center; transition: border-color .15s ease, background .15s ease; }
+    .gd-cpt-host .cpt-gaiola-card:hover { border-color: #1C5C31; }
+    .gd-cpt-host .cpt-gaiola-card.is-selected { border-color: #1C5C31; background: #E4F1DC; color: #1C5C31; box-shadow: 0 0 0 2px rgba(28, 92, 49, .18); }
+    .gd-cpt-host .cpt-gaiola-card__print { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; padding: 0; margin: 0; border: 0; border-radius: 6px; background: #9A7520; cursor: pointer; }
+    .gd-cpt-host .cpt-gaiola-card__icon { line-height: 0; }
+    .gd-cpt-host .cpt-gaiola-card__nome { font: 800 11px/1.3 Arial, sans-serif; letter-spacing: .06em; color: #103E20; }
+    .gd-cpt-host .cpt-gaiola-card__num { font: 700 12px/1.2 'Poppins', Arial, sans-serif; color: #5A6B5E; }
+    .gd-cpt-host .cpt-gaiola-card--nova { border-style: dashed; background: transparent; color: #9A7520; }
+    .gd-cpt-host .cpt-gaiola-card__plus { font: 300 28px/1 Arial, sans-serif; color: #9A7520; }
+    .gd-cpt-host .cpt-pmodal__subtitle { margin: 0 0 14px; font: 700 14px/1.4 Arial, sans-serif; color: #103E20; }
+    .gd-cpt-host .cpt-pmodal__subtitle-mobile { margin: 0 0 10px; font: 700 12px/1.4 Arial, sans-serif; color: #103E20; }
+    .gd-cpt-host .cpt-gaiola-sectionlabel { font: 900 11px/1.4 Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #8A9E8E; margin-bottom: 4px; }
+    .gd-cpt-host .cpt-gaiola-sectionlabel-mobile { font: 900 9px/1.4 Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #8A9E8E; margin-bottom: 6px; }
+    .gd-cpt-host .cpt-gaiola-hint { margin: 0 0 10px; font: 12px/1.4 Arial, sans-serif; color: #5A6B5E; }
+    .gd-cpt-host .cpt-pmodal__actions { display: flex; gap: 10px; margin-top: 18px; }
+    .gd-cpt-host .cpt-pmodal__actions--stack { flex-direction: column; }
+    .gd-cpt-host .cpt-pmodal__actions-mobile { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
   </style>
 </head>
 
@@ -359,6 +395,10 @@
         <div class="gd-cat-items" style="display:block">
           <div class="gd-subgroup">Popups</div>
           <a class="gd-link" href="#granado-pesagem-reetiquetar-popup">granado-pesagem-reetiquetar-popup</a>
+          <a class="gd-link" href="#granado-pesagem-popup">granado-pesagem-popup</a>
+          <a class="gd-link" href="#granado-popup-grande-volume">granado-popup-grande-volume</a>
+          <a class="gd-link" href="#granado-popup-leitura">granado-popup-leitura</a>
+          <a class="gd-link" href="#granado-auth-popup">granado-auth-popup</a>
         </div>
       </div>
 
@@ -849,6 +889,684 @@
           <li><strong>Avisos:</strong> usam <code>GranadoMessagePopup.warning()</code> quando o componente está carregado; sem ele, caem no <code>alert()</code> nativo.</li>
           <li><strong>Light DOM + inline:</strong> sem Shadow DOM e sem stylesheet injetado; cores default hardcoded (paleta Granado).</li>
           <li><strong>Guard de registro:</strong> o arquivo é protegido por <code>if (!customElements.get(...))</code> — pode ser incluído mais de uma vez sem erro.</li>
+        </ul>
+      </section>
+
+      <!-- ============================================================
+           PESAGEM · granado-pesagem-popup
+           ============================================================ -->
+      <section id="granado-pesagem-popup" style="margin-top:48px;border-top:1px solid #E5DDC8;padding-top:32px">
+        <div style="font:900 10px/1 'Poppins',system-ui,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#9A7520;margin-bottom:8px">Pesagem</div>
+        <h1 class="gd-h1"><code>&lt;granado-pesagem-popup&gt;</code></h1>
+        <p class="gd-lead">
+          Popup de <strong>confirmação da pesagem</strong> do Cockpit de Pesagem: mostra uma linha de resumo da MP
+          (material · lote · peso · balança), os <strong>cards de gaiola</strong> para escolher onde o material vai, o card
+          <strong>+ NOVA GAIOLA</strong> e os botões <strong>Confirmar</strong> e <strong>Voltar</strong>.
+          Tem layouts <strong>WEB</strong> e <strong>MOBILE</strong>.
+        </p>
+        <p class="gd-lead">
+          Usa <code>&lt;granado-empty-popup&gt;</code> como moldura (fundo, card, título e <code>✕</code>) e
+          <code>&lt;granado-button&gt;</code> nos botões — os dois precisam estar carregados.
+        </p>
+
+        <div class="gd-note">
+          <strong>Não chama API e não fecha sozinho.</strong> Confirmar e Voltar só disparam eventos; quem grava a pesagem,
+          imprime a etiqueta e chama <code>el.fechar()</code> é a tela.<br>
+          <strong>Estilo dos cards de gaiola:</strong> o componente só coloca as classes (<code>.cpt-gaiola-card</code>,
+          <code>.cpt-pmodal__actions</code>…). O visual vem do <code>index.css</code> do cockpit, escopado em
+          <code>#cpt-root</code> — fora dele os cards ficam sem estilo. Nesta página os exemplos usam uma cópia aproximada desse CSS.
+        </div>
+
+        <h2 class="gd-h2">Import</h2>
+        <pre class="gd-code"><span class="tk-comment">&lt;!-- Dependências: moldura e botões --&gt;</span>
+<span class="tk-tag">&lt;script</span> <span class="tk-attr">src</span>=<span class="tk-str">"[AprisoScripts]/WebComponents/granado-empty-popup.js"</span><span class="tk-tag">&gt;&lt;/script&gt;</span>
+<span class="tk-tag">&lt;script</span> <span class="tk-attr">src</span>=<span class="tk-str">"[AprisoScripts]/WebComponents/granado-button.js"</span><span class="tk-tag">&gt;&lt;/script&gt;</span>
+
+<span class="tk-tag">&lt;script</span> <span class="tk-attr">src</span>=<span class="tk-str">"[AprisoScripts]/WebComponentsGranado/Pesagem/granado-pesagem-popup.js"</span><span class="tk-tag">&gt;&lt;/script&gt;</span></pre>
+
+        <h2 class="gd-h2">Uso</h2>
+        <p class="gd-lead">
+          Declare o elemento no HTML (dentro do <code>#cpt-root</code> no cockpit), preencha <code>el.dados</code> e as gaiolas
+          com <code>el.definirGaiolas()</code> e abra com <code>el.abrir()</code>. Os eventos podem ser escutados com
+          <code>addEventListener</code> ou pelos atributos <code>on…</code> (JS em texto, com a variável <code>detail</code>).
+        </p>
+        <div class="gd-demo" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="gd-codebtn" type="button" aria-label="Ver código" title="Ver código" onclick="gdOpenSnip(this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></button>
+          <button class="gd-btn" type="button" onclick="docPesAbrir('auto')">⚖️ Confirmar pesagem</button>
+          <button class="gd-btn gd-ghost" type="button" onclick="docPesAbrir('mobile')">📱 Layout MOBILE</button>
+          <span id="doc-pes-status" class="gd-status"></span>
+          <div class="gd-cpt-host">
+            <granado-pesagem-popup id="doc-pes" open="false"
+                onvoltar="this.fechar();"></granado-pesagem-popup>
+          </div>
+        </div>
+        <script>
+          (function () {
+            var gaiolas = [
+              { key: 'G1', nome: 'GAIOLA 1', numero: '001' },
+              { key: 'G2', nome: 'GAIOLA 2', numero: '002' }
+            ];
+            function status(t) { var s = document.getElementById('doc-pes-status'); if (s) s.textContent = t; }
+            var el = document.getElementById('doc-pes');
+
+            el.addEventListener('gaiolaselect', function (ev) { status('📦 gaiola ' + ev.detail.key); });
+            el.addEventListener('gaiolaprint', function (ev) { status('🖨 reimprimir etiqueta da gaiola ' + ev.detail.key); });
+            el.addEventListener('gaiolanova', function () {
+              var n = gaiolas.length + 1;
+              var nova = { key: 'G' + n, nome: 'GAIOLA ' + n, numero: ('00' + n).slice(-3) };
+              gaiolas.push(nova);
+              el.definirGaiolas(gaiolas, nova.key);   // a nova já vem selecionada
+              status('➕ ' + nova.nome + ' criada');
+            });
+            el.addEventListener('confirmar', function () {
+              status('✅ confirmado — a tela grava a pesagem e imprime a etiqueta');
+              el.fechar();
+            });
+
+            window.docPesAbrir = function (layout) {
+              el.setAttribute('layout', layout);
+              el.dados = { material: 'ALCOOL CETILICO', lote: 'L-2231', peso: '12,340 kg', balanca: 'BAL-01' };
+              el.definirGaiolas(gaiolas, gaiolas[gaiolas.length - 1].key);   // padrão: a última
+              el.abrir();
+            };
+          })();
+        </script>
+        <pre class="gd-code gd-snip"><span class="tk-tag">&lt;granado-pesagem-popup</span> <span class="tk-attr">id</span>=<span class="tk-str">"PESAGEM_POPUP"</span> <span class="tk-attr">open</span>=<span class="tk-str">"false"</span> <span class="tk-attr">layout</span>=<span class="tk-str">"auto"</span>
+    <span class="tk-attr">ongaiolaselect</span>=<span class="tk-str">"Gaiolas.selecionar(detail.key);"</span>
+    <span class="tk-attr">ongaiolanova</span>=<span class="tk-str">"Gaiolas.nova();"</span>
+    <span class="tk-attr">ongaiolaprint</span>=<span class="tk-str">"Gaiolas.reimprimir(detail.key);"</span>
+    <span class="tk-attr">onconfirmar</span>=<span class="tk-str">"ModalPesagem.confirmarComunicar();"</span>
+    <span class="tk-attr">onvoltar</span>=<span class="tk-str">"ModalPesagem.fechar();"</span><span class="tk-tag">&gt;</span>
+<span class="tk-tag">&lt;/granado-pesagem-popup&gt;</span>
+
+<span class="tk-tag">&lt;script&gt;</span>
+  <span class="tk-keyword">var</span> el = document.<span class="tk-attr">getElementById</span>(<span class="tk-str">'PESAGEM_POPUP'</span>);
+  el.dados = { material: <span class="tk-str">'ALCOOL CETILICO'</span>, lote: <span class="tk-str">'L-2231'</span>, peso: <span class="tk-str">'12,340 kg'</span>, balanca: <span class="tk-str">'BAL-01'</span> };
+  el.<span class="tk-attr">definirGaiolas</span>([
+    { key: <span class="tk-str">'G1'</span>, nome: <span class="tk-str">'GAIOLA 1'</span>, numero: <span class="tk-str">'001'</span> },
+    { key: <span class="tk-str">'G2'</span>, nome: <span class="tk-str">'GAIOLA 2'</span>, numero: <span class="tk-str">'002'</span> }
+  ], <span class="tk-str">'G2'</span>);   <span class="tk-comment">// 2º parâmetro: gaiola já marcada</span>
+  el.<span class="tk-attr">abrir</span>();
+
+  <span class="tk-comment">// Confirmar não fecha sozinho: a tela grava, imprime e fecha.</span>
+  el.addEventListener(<span class="tk-str">'confirmar'</span>, <span class="tk-keyword">function</span> () { <span class="tk-comment">/* ... */</span> el.<span class="tk-attr">fechar</span>(); });
+<span class="tk-tag">&lt;/script&gt;</span></pre>
+
+        <h2 class="gd-h2">API</h2>
+
+        <h3 class="gd-h3">Atributos HTML</h3>
+        <table class="gd-api">
+          <thead>
+            <tr><th style="width:200px">Nome</th><th style="width:150px">Tipo</th><th style="width:160px">Default</th><th>Descrição</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-name">open</td><td class="col-type">string</td><td class="col-default">—</td><td class="col-desc">O popup sempre nasce fechado; abra com <code>abrir()</code>. Mudar para <code>"false"</code> depois de montado fecha; qualquer outro valor abre.</td></tr>
+            <tr><td class="col-name">title</td><td class="col-type">string</td><td class="col-default">"Confirmar Pesagem &amp; Imprimir etiqueta"</td><td class="col-desc">Título do card.</td></tr>
+            <tr><td class="col-name">layout</td><td class="col-type">"auto" | "web" | "mobile"</td><td class="col-default">"auto"</td><td class="col-desc">Em <code>"auto"</code> o layout troca sozinho pela largura da tela (mobile até <strong>820px</strong>, valor fixo). <code>"web"</code>/<code>"mobile"</code> travam o layout.</td></tr>
+            <tr><td class="col-name">width</td><td class="col-type">CSS</td><td class="col-default">"560px"</td><td class="col-desc">Largura máxima do card.</td></tr>
+            <tr><td class="col-name">color</td><td class="col-type">CSS color</td><td class="col-default">#1C5C31</td><td class="col-desc">Cor do detalhe superior do card.</td></tr>
+            <tr><td class="col-name">confirm-text</td><td class="col-type">string</td><td class="col-default">"✓ CONFIRMAR PESAGEM &amp; IMPRIMIR ETIQUETA DA MP"</td><td class="col-desc">Texto do botão confirmar no layout web.</td></tr>
+            <tr><td class="col-name">confirm-text-mobile</td><td class="col-type">string</td><td class="col-default">"✓ CONFIRMAR E IMPRIMIR"</td><td class="col-desc">Texto do botão confirmar no layout mobile.</td></tr>
+            <tr><td class="col-name">back-text</td><td class="col-type">string</td><td class="col-default">"‹ VOLTAR"</td><td class="col-desc">Texto do botão voltar.</td></tr>
+            <tr><td class="col-name">ongaiolaselect / ongaiolanova / ongaiolaprint / onconfirmar / onvoltar</td><td class="col-type">string (JS)</td><td class="col-default">—</td><td class="col-desc">JS executado no evento correspondente. Recebe a variável <code>detail</code> e <code>this</code> é o elemento.</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="gd-h3">Propriedades / métodos</h3>
+        <table class="gd-api">
+          <thead>
+            <tr><th style="width:260px">Membro</th><th style="width:150px">Tipo</th><th>Descrição</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-name">el.dados</td><td class="col-type">object</td><td class="col-desc"><code>{ material, lote, peso, balanca }</code> (textos já formatados). Vira a linha <em>"material · lote · peso · balança"</em>; campos vazios são omitidos.</td></tr>
+            <tr><td class="col-name">el.definirGaiolas(lista, key)</td><td class="col-type">method</td><td class="col-desc">Define os cards. <code>lista</code> = <code>[{ key, nome, numero }]</code>; <code>key</code> (opcional) marca a gaiola selecionada. O card <strong>+ NOVA GAIOLA</strong> é sempre o último.</td></tr>
+            <tr><td class="col-name">el.selecionarGaiola(key)</td><td class="col-type">method</td><td class="col-desc">Só marca o card visualmente — <strong>não</strong> dispara evento.</td></tr>
+            <tr><td class="col-name">el.abrir() / el.fechar()</td><td class="col-type">method</td><td class="col-desc">Abre / fecha o popup. <code>fechar()</code> dispara <code>close</code>.</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="gd-h3">Eventos</h3>
+        <p class="gd-lead">Todos são <code>CustomEvent</code> com <code>bubbles: true</code> e <code>composed: true</code>.</p>
+        <table class="gd-api">
+          <thead>
+            <tr><th style="width:150px">Evento</th><th style="width:150px">detail</th><th>Quando</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-name">gaiolaselect</td><td class="col-type">{ key }</td><td class="col-desc">Clique num card de gaiola. O card já fica marcado.</td></tr>
+            <tr><td class="col-name">gaiolanova</td><td class="col-type">{}</td><td class="col-desc">Clique no card <strong>+ NOVA GAIOLA</strong>. A tela cria a gaiola e chama <code>definirGaiolas()</code> de novo.</td></tr>
+            <tr><td class="col-name">gaiolaprint</td><td class="col-type">{ key }</td><td class="col-desc">Clique na impressora do card (não seleciona a gaiola).</td></tr>
+            <tr><td class="col-name">confirmar</td><td class="col-type">{}</td><td class="col-desc">Botão confirmar. O popup <strong>continua aberto</strong>.</td></tr>
+            <tr><td class="col-name">voltar</td><td class="col-type">{}</td><td class="col-desc">Botão voltar. O popup <strong>continua aberto</strong>.</td></tr>
+            <tr><td class="col-name">close</td><td class="col-type">{}</td><td class="col-desc">Popup fechado (<code>✕</code>, Esc ou <code>fechar()</code>).</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="gd-h3">Notas</h3>
+        <ul class="gd-lead" style="padding-left:18px;margin-top:0">
+          <li><strong>Selecionada por padrão:</strong> a tela decide qual gaiola vem marcada (normalmente a última) pelo 2º parâmetro de <code>definirGaiolas()</code>.</li>
+          <li><strong>A dica</strong> "Selecione a gaiola que receberá esta MP…" só aparece no web — no mobile ela ocupava altura demais.</li>
+          <li><strong>Sem fechar no clique fora:</strong> a moldura é criada com <code>close-on-backdrop="false"</code>.</li>
+          <li><strong>Light DOM:</strong> sem Shadow DOM; o visual dos cards depende do <code>index.css</code> do cockpit.</li>
+        </ul>
+      </section>
+
+      <!-- ============================================================
+           PESAGEM · granado-popup-grande-volume
+           ============================================================ -->
+      <section id="granado-popup-grande-volume" style="margin-top:48px;border-top:1px solid #E5DDC8;padding-top:32px">
+        <div style="font:900 10px/1 'Poppins',system-ui,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#9A7520;margin-bottom:8px">Pesagem</div>
+        <h1 class="gd-h1"><code>&lt;granado-popup-grande-volume&gt;</code></h1>
+        <p class="gd-lead">
+          Popup de <strong>pesagem de grande volume</strong> do Cockpit de Pesagem: mostra a MP (matéria-prima, lote,
+          etiqueta) com o <strong>peso automático</strong> em destaque, os <strong>cards de gaiola</strong> para vincular o
+          peso e dois botões: <strong>✓ CONCLUIR</strong> e <strong>🖨 CONCLUIR &amp; IMPRIMIR NOVA ETIQUETA</strong>.
+          Tem layouts <strong>WEB</strong> e <strong>MOBILE</strong>, montados pelo próprio componente.
+        </p>
+        <p class="gd-lead">
+          Arquivo: <code>granado-pesagem-popup-grande-volume.js</code> — a tag é <code>&lt;granado-popup-grande-volume&gt;</code>.
+          Não depende de nenhum outro <code>granado-*</code>.
+        </p>
+
+        <div class="gd-note">
+          <strong>Não chama API e não fecha sozinho ao concluir.</strong> O componente devolve
+          <code>{ imprimir, gaiolaKey }</code>; quem aponta o peso, imprime e chama <code>el.fechar()</code> é a tela.<br>
+          <strong>Estilo dos cards de gaiola:</strong> vem do <code>index.css</code> do cockpit (<code>#cpt-root .cpt-gaiola-card</code>).
+          Nesta página os exemplos usam uma cópia aproximada desse CSS.
+        </div>
+
+        <h2 class="gd-h2">Import</h2>
+        <pre class="gd-code"><span class="tk-tag">&lt;script</span> <span class="tk-attr">src</span>=<span class="tk-str">"[AprisoScripts]/WebComponentsGranado/Pesagem/granado-pesagem-popup-grande-volume.js"</span><span class="tk-tag">&gt;&lt;/script&gt;</span></pre>
+
+        <h2 class="gd-h2">Uso</h2>
+        <p class="gd-lead">
+          Declare com <code>open="false"</code>, preencha <code>el.dados</code> e as gaiolas e abra com <code>el.abrir()</code>.
+          Clicar num card já marca a gaiola (não é preciso devolver a seleção). Por padrão os botões de concluir ficam
+          <strong>desabilitados até escolher uma gaiola</strong> — o primeiro botão abaixo abre sem gaiola marcada para mostrar isso.
+        </p>
+        <div class="gd-demo" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="gd-codebtn" type="button" aria-label="Ver código" title="Ver código" onclick="gdOpenSnip(this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></button>
+          <button class="gd-btn" type="button" onclick="docGvAbrir('auto', null)">📦 Grande volume (sem gaiola)</button>
+          <button class="gd-btn" type="button" onclick="docGvAbrir('auto', 'G2')">📦 Com gaiola marcada</button>
+          <button class="gd-btn gd-ghost" type="button" onclick="docGvAbrir('mobile', 'G2')">📱 Layout MOBILE</button>
+          <span id="doc-gv-status" class="gd-status"></span>
+          <div class="gd-cpt-host">
+            <granado-popup-grande-volume id="doc-gv" open="false"></granado-popup-grande-volume>
+          </div>
+        </div>
+        <script>
+          (function () {
+            var gaiolas = [
+              { key: 'G1', nome: 'GAIOLA 1', numero: '001' },
+              { key: 'G2', nome: 'GAIOLA 2', numero: '002' }
+            ];
+            function status(t) { var s = document.getElementById('doc-gv-status'); if (s) s.textContent = t; }
+            var el = document.getElementById('doc-gv');
+
+            el.onConcluir = function (d) {
+              status('✅ concluir · gaiola ' + d.gaiolaKey + (d.imprimir ? ' · imprimir nova etiqueta' : ''));
+              el.fechar();
+            };
+            el.onGaiolaSelect = function (d) { status('📦 ' + d.gaiola.nome); };
+            el.onGaiolaPrint = function (d) { status('🖨 etiqueta da ' + d.gaiola.nome); };
+            el.onGaiolaNova = function () {
+              var n = gaiolas.length + 1;
+              var nova = { key: 'G' + n, nome: 'GAIOLA ' + n, numero: ('00' + n).slice(-3) };
+              gaiolas.push(nova);
+              el.definirGaiolas(gaiolas, nova.key);
+              status('➕ ' + nova.nome + ' criada');
+            };
+
+            window.docGvAbrir = function (layout, selecionada) {
+              el.layout = layout;
+              el.dados = { material: 'ALCOOL CETILICO', lote: 'L-2231', etiqueta: '#D|M9670|0332225', peso: '412,650 kg' };
+              el.definirGaiolas(gaiolas, selecionada);
+              el.abrir();
+            };
+          })();
+        </script>
+        <pre class="gd-code gd-snip"><span class="tk-tag">&lt;granado-popup-grande-volume</span> <span class="tk-attr">id</span>=<span class="tk-str">"cpt-popup-gv"</span> <span class="tk-attr">open</span>=<span class="tk-str">"false"</span> <span class="tk-attr">layout</span>=<span class="tk-str">"auto"</span>
+    <span class="tk-attr">ongaiolanova</span>=<span class="tk-str">"Gaiolas.criarNova();"</span>
+    <span class="tk-attr">ongaiolaprint</span>=<span class="tk-str">"Gaiolas.imprimirEtiqueta(detail.key);"</span>
+    <span class="tk-attr">onconcluir</span>=<span class="tk-str">"Apontamento.concluirGV(detail.imprimir, detail.gaiolaKey);"</span><span class="tk-tag">&gt;</span>
+<span class="tk-tag">&lt;/granado-popup-grande-volume&gt;</span>
+
+<span class="tk-tag">&lt;script&gt;</span>
+  <span class="tk-keyword">var</span> popup = document.<span class="tk-attr">getElementById</span>(<span class="tk-str">'cpt-popup-gv'</span>);
+  popup.dados = { material: <span class="tk-str">'ALCOOL CETILICO'</span>, lote: <span class="tk-str">'L-2231'</span>,
+                  etiqueta: <span class="tk-str">'#D|M9670|0332225'</span>, peso: <span class="tk-str">'412,650 kg'</span> };
+  popup.<span class="tk-attr">definirGaiolas</span>([{ key: <span class="tk-str">'G1'</span>, nome: <span class="tk-str">'GAIOLA 1'</span>, numero: <span class="tk-str">'001'</span> },
+                        { key: <span class="tk-str">'G2'</span>, nome: <span class="tk-str">'GAIOLA 2'</span>, numero: <span class="tk-str">'002'</span> }], <span class="tk-str">'G2'</span>);
+  popup.<span class="tk-attr">abrir</span>();
+
+  <span class="tk-comment">// Também dá para usar função em vez do atributo (a função vence o atributo):</span>
+  popup.onConcluir = <span class="tk-keyword">function</span> (d) {
+    <span class="tk-comment">// d = { imprimir: true|false, gaiolaKey }</span>
+    Apontamento.concluirGV(d.imprimir, d.gaiolaKey);
+    popup.<span class="tk-attr">fechar</span>();   <span class="tk-comment">// concluir não fecha sozinho</span>
+  };
+<span class="tk-tag">&lt;/script&gt;</span></pre>
+
+        <h2 class="gd-h2">API</h2>
+
+        <h3 class="gd-h3">Atributos HTML</h3>
+        <table class="gd-api">
+          <thead>
+            <tr><th style="width:200px">Nome</th><th style="width:150px">Tipo</th><th style="width:150px">Default</th><th>Descrição</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-name">open</td><td class="col-type">string</td><td class="col-default">—</td><td class="col-desc">Use <code>open="false"</code> para iniciar oculto e abra com <code>abrir()</code>. <strong>Sem esse atributo o popup aparece já ao carregar a página.</strong></td></tr>
+            <tr><td class="col-name">title</td><td class="col-type">string</td><td class="col-default">"PESAGEM · GRANDE VOLUME"</td><td class="col-desc">Título no topo (acima de "Peso automático &amp; gaiola").</td></tr>
+            <tr><td class="col-name">width</td><td class="col-type">CSS</td><td class="col-default">"480px"</td><td class="col-desc">Largura máxima do card.</td></tr>
+            <tr><td class="col-name">color</td><td class="col-type">CSS color</td><td class="col-default">#1C5C31</td><td class="col-desc">Cor da borda superior.</td></tr>
+            <tr><td class="col-name">layout</td><td class="col-type">"auto" | "web" | "mobile"</td><td class="col-default">"auto"</td><td class="col-desc">Em <code>"auto"</code> segue a largura da tela (até <code>breakpoint</code> é mobile). <code>"web"</code>/<code>"mobile"</code> travam o layout.</td></tr>
+            <tr><td class="col-name">breakpoint</td><td class="col-type">CSS</td><td class="col-default">"768px"</td><td class="col-desc">Largura máxima considerada mobile no modo <code>"auto"</code>.</td></tr>
+            <tr><td class="col-name">exigir-gaiola</td><td class="col-type">boolean</td><td class="col-default">exige</td><td class="col-desc"><code>"false"</code> libera os botões de concluir mesmo sem gaiola escolhida. Por padrão ficam desabilitados, com o aviso "Escolha uma gaiola para concluir a pesagem."</td></tr>
+            <tr><td class="col-name">onconcluir / ongaiolaselect / ongaiolanova / ongaiolaprint / onclose</td><td class="col-type">string (JS)</td><td class="col-default">—</td><td class="col-desc">JS executado no evento correspondente, com a variável <code>detail</code>. Ignorado se a função equivalente (<code>.onConcluir</code> etc.) estiver definida.</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="gd-h3">Propriedades / métodos</h3>
+        <table class="gd-api">
+          <thead>
+            <tr><th style="width:260px">Membro</th><th style="width:150px">Tipo</th><th>Descrição</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-name">el.dados</td><td class="col-type">object</td><td class="col-desc"><code>{ material, lote, etiqueta, peso }</code>, todos texto (o peso já formatado, ex.: <code>"412,650 kg"</code>). Vazio vira <code>—</code>.</td></tr>
+            <tr><td class="col-name">el.gaiolas</td><td class="col-type">array</td><td class="col-desc"><code>[{ key, nome, numero }]</code>. Também aceita <code>GaiolaKey</code>/<code>id</code> como chave e <code>Nome</code>/<code>Numero</code> (nomes que vêm das DFCs).</td></tr>
+            <tr><td class="col-name">el.gaiolaSelecionada</td><td class="col-type">string | null</td><td class="col-desc"><code>key</code> da gaiola marcada.</td></tr>
+            <tr><td class="col-name">el.definirGaiolas(lista, key)</td><td class="col-type">method</td><td class="col-desc">Troca lista e seleção de uma vez (um único repinte).</td></tr>
+            <tr><td class="col-name">el.layout</td><td class="col-type">string</td><td class="col-desc">Espelha o atributo <code>layout</code>.</td></tr>
+            <tr><td class="col-name">el.isMobile</td><td class="col-type">boolean (leitura)</td><td class="col-desc"><code>true</code> quando o layout mobile está ativo.</td></tr>
+            <tr><td class="col-name">el.onConcluir / onGaiolaSelect / onGaiolaNova / onGaiolaPrint / onClose</td><td class="col-type">function(detail)</td><td class="col-desc">Versões em função dos atributos <code>on…</code>. Quando definidas, o atributo é ignorado.</td></tr>
+            <tr><td class="col-name">el.abrir() / el.fechar()</td><td class="col-type">method</td><td class="col-desc">Abre / fecha. <code>fechar()</code> dispara <code>close</code> e pode ser chamado mais de uma vez sem efeito.</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="gd-h3">Eventos</h3>
+        <p class="gd-lead">Todos são <code>CustomEvent</code> com <code>bubbles: true</code> e <code>composed: true</code>.</p>
+        <table class="gd-api">
+          <thead>
+            <tr><th style="width:150px">Evento</th><th style="width:200px">detail</th><th>Quando</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-name">concluir</td><td class="col-type">{ imprimir, gaiolaKey }</td><td class="col-desc"><em>✓ CONCLUIR</em> (<code>imprimir: false</code>) ou <em>🖨 CONCLUIR &amp; IMPRIMIR</em> (<code>imprimir: true</code>). O popup <strong>continua aberto</strong>.</td></tr>
+            <tr><td class="col-name">gaiola-select</td><td class="col-type">{ key, gaiola }</td><td class="col-desc">Clique (ou Enter/Espaço) num card. O card já fica marcado.</td></tr>
+            <tr><td class="col-name">gaiola-nova</td><td class="col-type">{}</td><td class="col-desc">Clique no card <strong>+ NOVA GAIOLA</strong>.</td></tr>
+            <tr><td class="col-name">gaiola-print</td><td class="col-type">{ key, gaiola }</td><td class="col-desc">Clique na impressora do card (não seleciona).</td></tr>
+            <tr><td class="col-name">close</td><td class="col-type">{}</td><td class="col-desc">Fechado pelo <code>✕</code>, Esc ou <code>fechar()</code>.</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="gd-h3">Notas</h3>
+        <ul class="gd-lead" style="padding-left:18px;margin-top:0">
+          <li><strong>Sem fechar no clique fora:</strong> só o <code>✕</code>, o Esc e <code>fechar()</code> fecham.</li>
+          <li><strong>Fontes:</strong> o cockpit usa Arial para texto e Poppins para números — o inverso dos demais <code>granado-*</code>.</li>
+          <li><strong>IDs dos grids:</strong> <code>cpt-gv-gaiola-grid</code> (web) e <code>cpt-gv-gaiola-grid-mobile</code> (mobile), mantidos para quem consulta por id.</li>
+          <li><strong>Light DOM + inline:</strong> só os cards de gaiola dependem do <code>index.css</code>.</li>
+        </ul>
+      </section>
+
+      <!-- ============================================================
+           PESAGEM · granado-popup-leitura
+           ============================================================ -->
+      <section id="granado-popup-leitura" style="margin-top:48px;border-top:1px solid #E5DDC8;padding-top:32px">
+        <div style="font:900 10px/1 'Poppins',system-ui,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#9A7520;margin-bottom:8px">Pesagem</div>
+        <h1 class="gd-h1"><code>&lt;granado-popup-leitura&gt;</code></h1>
+        <p class="gd-lead">
+          Popup de <strong>leitura de etiquetas</strong> (pesagem <strong>sem balança</strong>) do Cockpit de Pesagem. O operador
+          escaneia as etiquetas do mesmo material e lote; o popup mostra o <strong>acumulado</strong> contra a
+          <strong>quantidade alvo</strong> com uma barra de progresso, a lista das etiquetas lidas (tabela no web, cards no
+          mobile, com remoção) e os <strong>cards de gaiola</strong>.
+        </p>
+        <p class="gd-lead">
+          Arquivo: <code>granado-pesagem-popup-leitura.js</code> — a tag é <code>&lt;granado-popup-leitura&gt;</code>.
+          Não depende de nenhum outro <code>granado-*</code>.
+        </p>
+
+        <div class="gd-note">
+          <strong>Não chama API e não guarda as leituras.</strong> A cada Enter o componente só dispara <code>ler</code> com o
+          código. Quem valida a etiqueta, faz o apontamento e devolve a lista atualizada em <code>el.leituras</code> (e o
+          <code>el.progresso</code>) é a tela. O mesmo vale para a remoção.<br>
+          <strong>Estilo dos cards de gaiola:</strong> vem do <code>index.css</code> do cockpit. Nesta página os exemplos usam
+          uma cópia aproximada desse CSS.
+        </div>
+
+        <h2 class="gd-h2">Import</h2>
+        <pre class="gd-code"><span class="tk-tag">&lt;script</span> <span class="tk-attr">src</span>=<span class="tk-str">"[AprisoScripts]/WebComponentsGranado/Pesagem/granado-pesagem-popup-leitura.js"</span><span class="tk-tag">&gt;&lt;/script&gt;</span></pre>
+
+        <h2 class="gd-h2">Uso</h2>
+        <p class="gd-lead">
+          No exemplo, digite qualquer código no campo e tecle <strong>Enter</strong> (ou use o botão <em>Simular leitura</em>).
+          A "tela" simulada mostra o banner de <em>validando</em> com <code>el.apontando</code>, acrescenta a etiqueta em
+          <code>el.leituras</code>, atualiza o progresso e limpa o campo. Clique no <code>×</code> de uma linha para remover.
+        </p>
+        <div class="gd-demo" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="gd-codebtn" type="button" aria-label="Ver código" title="Ver código" onclick="gdOpenSnip(this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></button>
+          <button class="gd-btn" type="button" onclick="docLeitAbrir('auto')">🏷 Leitura de etiquetas</button>
+          <button class="gd-btn gd-ghost" type="button" onclick="docLeitAbrir('mobile')">📱 Layout MOBILE</button>
+          <span id="doc-leit-status" class="gd-status"></span>
+          <div class="gd-cpt-host">
+            <granado-popup-leitura id="doc-leit" open="false"></granado-popup-leitura>
+          </div>
+        </div>
+        <script>
+          (function () {
+            var ALVO = 10;   // kg
+            var leituras = [];
+            var gaiolas = [{ key: 'G1', nome: 'GAIOLA 1', numero: '001' }];
+            var selecionada = 'G1';
+            function status(t) { var s = document.getElementById('doc-leit-status'); if (s) s.textContent = t; }
+            function kg(v) { return v.toFixed(3).replace('.', ',') + ' kg'; }
+            var el = document.getElementById('doc-leit');
+
+            function atualizar() {
+              var total = leituras.reduce(function (s, l) { return s + l._kg; }, 0);
+              el.leituras = leituras;
+              el.progresso = { pesado: kg(total), alvo: kg(ALVO), pendente: kg(Math.max(0, ALVO - total)) };
+              el.percentual = total / ALVO * 100;
+            }
+
+            el.addEventListener('ler', function (ev) {
+              var codigo = ev.detail.codigo;
+              el.apontando = 'Validando etiqueta ' + codigo + '…';   // esconde o campo enquanto "a DFC" responde
+              setTimeout(function () {
+                var peso = 0.5 + Math.round(Math.random() * 1500) / 1000;
+                var g = gaiolas.filter(function (x) { return x.key === selecionada; })[0];
+                leituras.push({ etiqueta: codigo, material: 'ALCOOL CETILICO', lote: 'L-2231',
+                                peso: kg(peso), gaiola: g ? g.nome : '—', _kg: peso });
+                atualizar();
+                el.apontando = false;   // devolve o campo (e o foco)
+                el.limparInput();
+                status('🏷 ' + codigo + ' → ' + kg(peso));
+              }, 600);
+            });
+            el.addEventListener('remover', function (ev) {
+              var r = leituras.splice(ev.detail.indice, 1)[0];
+              atualizar();
+              status('🗑 removida ' + (r ? r.etiqueta : ''));
+            });
+            el.addEventListener('gaiola-select', function (ev) { selecionada = ev.detail.key; status('📦 ' + ev.detail.gaiola.nome); });
+            el.addEventListener('gaiola-print', function (ev) { status('🖨 etiqueta da ' + ev.detail.gaiola.nome); });
+            el.addEventListener('gaiola-nova', function () {
+              var n = gaiolas.length + 1;
+              var nova = { key: 'G' + n, nome: 'GAIOLA ' + n, numero: ('00' + n).slice(-3) };
+              gaiolas.push(nova);
+              selecionada = nova.key;
+              el.definirGaiolas(gaiolas, nova.key);
+            });
+            el.addEventListener('close', function () { status('fechado · ' + leituras.length + ' etiqueta(s)'); });
+
+            window.docLeitAbrir = function (layout) {
+              el.layout = layout;
+              el.dados = { material: 'ALCOOL CETILICO', lote: 'L-2231' };
+              el.definirGaiolas(gaiolas, selecionada);
+              atualizar();
+              el.abrir();
+            };
+            window.docLeitSimular = function () {
+              var campo = el.querySelector(el.isMobile ? '[data-role="layout-mobile"] [data-role="entrada"]' : '[data-role="layout-web"] [data-role="entrada"]');
+              if (!campo) return;
+              campo.value = 'ETQ-' + String(Date.now()).slice(-6);
+              campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+            };
+          })();
+        </script>
+        <pre class="gd-code gd-snip"><span class="tk-tag">&lt;granado-popup-leitura</span> <span class="tk-attr">id</span>=<span class="tk-str">"cpt-popup-leitura"</span> <span class="tk-attr">open</span>=<span class="tk-str">"false"</span> <span class="tk-attr">layout</span>=<span class="tk-str">"auto"</span>
+    <span class="tk-attr">onler</span>=<span class="tk-str">"Leitura.onEnter(detail.codigo);"</span>
+    <span class="tk-attr">onremover</span>=<span class="tk-str">"Leitura.remover(detail.indice);"</span>
+    <span class="tk-attr">ongaiolaselect</span>=<span class="tk-str">"Gaiolas.selecionarLeitura(detail.key);"</span>
+    <span class="tk-attr">ongaiolanova</span>=<span class="tk-str">"Gaiolas.novaLeitura();"</span>
+    <span class="tk-attr">ongaiolaprint</span>=<span class="tk-str">"Gaiolas.imprimirEtiqueta(detail.key);"</span>
+    <span class="tk-attr">onclose</span>=<span class="tk-str">"Leitura.aoFechar();"</span><span class="tk-tag">&gt;</span>
+<span class="tk-tag">&lt;/granado-popup-leitura&gt;</span>
+
+<span class="tk-tag">&lt;script&gt;</span>
+  <span class="tk-keyword">var</span> el = document.<span class="tk-attr">getElementById</span>(<span class="tk-str">'cpt-popup-leitura'</span>);
+  el.dados = { material: <span class="tk-str">'ALCOOL CETILICO'</span>, lote: <span class="tk-str">'L-2231'</span> };
+  el.<span class="tk-attr">definirGaiolas</span>([{ key: <span class="tk-str">'G1'</span>, nome: <span class="tk-str">'GAIOLA 1'</span>, numero: <span class="tk-str">'001'</span> }], <span class="tk-str">'G1'</span>);
+  el.<span class="tk-attr">abrir</span>();
+
+  <span class="tk-comment">// Ao ler uma etiqueta (evento "ler"): a tela valida e devolve a lista inteira.</span>
+  el.apontando = <span class="tk-str">'Validando etiqueta…'</span>;   <span class="tk-comment">// esconde o campo durante a chamada</span>
+  <span class="tk-comment">// ... DFC respondeu:</span>
+  el.leituras = [{ etiqueta: <span class="tk-str">'0332225'</span>, material: <span class="tk-str">'ALCOOL CETILICO'</span>, lote: <span class="tk-str">'L-2231'</span>,
+                   peso: <span class="tk-str">'1,250 kg'</span>, gaiola: <span class="tk-str">'GAIOLA 1'</span> }];
+  el.progresso  = { pesado: <span class="tk-str">'1,250 kg'</span>, alvo: <span class="tk-str">'10,000 kg'</span>, pendente: <span class="tk-str">'8,750 kg'</span> };
+  el.percentual = <span class="tk-num">12.5</span>;
+  el.apontando  = <span class="tk-keyword">false</span>;   <span class="tk-comment">// devolve o campo e o foco</span>
+  el.<span class="tk-attr">limparInput</span>();
+<span class="tk-tag">&lt;/script&gt;</span></pre>
+        <div class="gd-demo" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 22px">
+          <span class="gd-status">Com o popup aberto, o botão abaixo fica por trás dele — use o Enter no campo. Para testar sem digitar:</span>
+          <button class="gd-btn gd-ghost" type="button" onclick="docLeitAbrir('auto'); setTimeout(docLeitSimular, 50);">Abrir e simular uma leitura</button>
+        </div>
+
+        <h2 class="gd-h2">API</h2>
+
+        <h3 class="gd-h3">Atributos HTML</h3>
+        <table class="gd-api">
+          <thead>
+            <tr><th style="width:200px">Nome</th><th style="width:150px">Tipo</th><th style="width:150px">Default</th><th>Descrição</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-name">open</td><td class="col-type">string</td><td class="col-default">—</td><td class="col-desc">Use <code>open="false"</code> e abra com <code>abrir()</code>. <strong>Sem esse atributo o popup aparece já ao carregar a página.</strong></td></tr>
+            <tr><td class="col-name">title</td><td class="col-type">string</td><td class="col-default">"Leitura de Etiquetas"</td><td class="col-desc">Título do card.</td></tr>
+            <tr><td class="col-name">subtitle</td><td class="col-type">string</td><td class="col-default">montado de <code>dados</code></td><td class="col-desc">Subtítulo. Sem valor: <em>"Pesagem sem balança · material · lote"</em>.</td></tr>
+            <tr><td class="col-name">width</td><td class="col-type">CSS</td><td class="col-default">1280px / 96vw</td><td class="col-desc">Largura máxima do card (web / mobile).</td></tr>
+            <tr><td class="col-name">color</td><td class="col-type">CSS color</td><td class="col-default">#1C5C31</td><td class="col-desc">Cor da borda superior.</td></tr>
+            <tr><td class="col-name">layout</td><td class="col-type">"auto" | "web" | "mobile"</td><td class="col-default">"auto"</td><td class="col-desc">Em <code>"auto"</code> segue a largura da tela. <code>"web"</code>/<code>"mobile"</code> travam o layout.</td></tr>
+            <tr><td class="col-name">breakpoint</td><td class="col-type">CSS</td><td class="col-default">"768px"</td><td class="col-desc">Largura máxima considerada mobile no modo <code>"auto"</code>.</td></tr>
+            <tr><td class="col-name">placeholder</td><td class="col-type">string</td><td class="col-default">"Aguardando leitura…"</td><td class="col-desc">Texto do campo de leitura (o default do web é mais longo).</td></tr>
+            <tr><td class="col-name">onler / onremover / ongaiolaselect / ongaiolanova / ongaiolaprint / onclose</td><td class="col-type">string (JS)</td><td class="col-default">—</td><td class="col-desc">JS executado no evento correspondente, com a variável <code>detail</code>. Este componente <strong>não</strong> tem versões em função (<code>.onLer</code> etc.): use o atributo ou <code>addEventListener</code>.</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="gd-h3">Propriedades / métodos</h3>
+        <table class="gd-api">
+          <thead>
+            <tr><th style="width:260px">Membro</th><th style="width:150px">Tipo</th><th>Descrição</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-name">el.dados</td><td class="col-type">object</td><td class="col-desc"><code>{ material, lote }</code> — linha "MATERIAL · LOTE" e subtítulo.</td></tr>
+            <tr><td class="col-name">el.leituras</td><td class="col-type">array</td><td class="col-desc"><code>[{ etiqueta, material, lote, peso, gaiola }]</code>, com <code>peso</code> e <code>gaiola</code> já em texto. A tela sempre devolve a <strong>lista inteira</strong>.</td></tr>
+            <tr><td class="col-name">el.progresso</td><td class="col-type">object</td><td class="col-desc"><code>{ pesado, alvo, pendente }</code>, textos já formatados (ex.: <code>"1,250 kg"</code>).</td></tr>
+            <tr><td class="col-name">el.percentual</td><td class="col-type">number</td><td class="col-desc">0 a 100, para a barra (valores fora disso são limitados).</td></tr>
+            <tr><td class="col-name">el.gaiolas / el.gaiolaSelecionada</td><td class="col-type">array / string</td><td class="col-desc">Cards de gaiola e a <code>key</code> marcada. Mesmo formato do grande volume.</td></tr>
+            <tr><td class="col-name">el.definirGaiolas(lista, key)</td><td class="col-type">method</td><td class="col-desc">Troca lista e seleção com um único repinte.</td></tr>
+            <tr><td class="col-name">el.apontando</td><td class="col-type">string | false</td><td class="col-desc">Texto do banner "validando" que <strong>substitui o campo</strong> enquanto o apontamento roda. <code>false</code> esconde o banner e devolve o campo com foco.</td></tr>
+            <tr><td class="col-name">el.layout / el.isMobile</td><td class="col-type">string / boolean</td><td class="col-desc">Layout escolhido e se o mobile está ativo.</td></tr>
+            <tr><td class="col-name">el.abrir() / el.fechar()</td><td class="col-type">method</td><td class="col-desc">Abre (já com foco no campo) / fecha (dispara <code>close</code>).</td></tr>
+            <tr><td class="col-name">el.limparInput() / el.focarInput()</td><td class="col-type">method</td><td class="col-desc">Limpa / foca o campo de leitura do layout ativo.</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="gd-h3">Eventos</h3>
+        <p class="gd-lead">Todos são <code>CustomEvent</code> com <code>bubbles: true</code> e <code>composed: true</code>.</p>
+        <table class="gd-api">
+          <thead>
+            <tr><th style="width:150px">Evento</th><th style="width:200px">detail</th><th>Quando</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-name">ler</td><td class="col-type">{ codigo }</td><td class="col-desc">Enter no campo com algum texto. O campo <strong>não</strong> é limpo sozinho — chame <code>limparInput()</code>.</td></tr>
+            <tr><td class="col-name">remover</td><td class="col-type">{ indice }</td><td class="col-desc">Depois que o operador <strong>confirma</strong> a remoção (o popup pergunta antes). <code>indice</code> é a posição em <code>leituras</code>.</td></tr>
+            <tr><td class="col-name">gaiola-select</td><td class="col-type">{ key, gaiola }</td><td class="col-desc">Clique num card. O card já fica marcado.</td></tr>
+            <tr><td class="col-name">gaiola-nova</td><td class="col-type">{}</td><td class="col-desc">Clique no card <strong>+ NOVA GAIOLA</strong>.</td></tr>
+            <tr><td class="col-name">gaiola-print</td><td class="col-type">{ key, gaiola }</td><td class="col-desc">Clique na impressora do card (não seleciona).</td></tr>
+            <tr><td class="col-name">close</td><td class="col-type">{}</td><td class="col-desc">Fechado pelo <code>✕</code>, Esc ou <code>fechar()</code>.</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="gd-h3">Notas</h3>
+        <ul class="gd-lead" style="padding-left:18px;margin-top:0">
+          <li><strong>Foco do leitor:</strong> enquanto aberto, o campo mantém o foco — clicar em qualquer lugar do popup devolve o foco a ele. Se o foco for para fora do componente (ex.: um popup de impressão por cima), ele cede.</li>
+          <li><strong>Teclado virtual (mobile):</strong> o campo nasce com <code>inputmode="none"</code> para o teclado do Android não subir com o leitor; o botão <code>⌨</code> ao lado libera a digitação manual. No web não há esse botão.</li>
+          <li><strong>Enter no Android:</strong> tratado em <code>keydown</code> e em <code>beforeinput</code>, com uma janela de 300 ms contra leitura duplicada.</li>
+          <li><strong>Enter não recarrega a tela:</strong> o componente impede o postback do Portal do Apriso no Enter.</li>
+          <li><strong>Remoção:</strong> no web pelo <code>×</code> da linha; no mobile tocando no card. Esc fecha primeiro a confirmação, depois o popup.</li>
+          <li><strong>O campo nunca é recriado:</strong> as propriedades atualizam só a parte correspondente da tela, por isso o foco sobrevive a cada leitura.</li>
+        </ul>
+      </section>
+
+      <!-- ============================================================
+           PESAGEM · granado-auth-popup
+           ============================================================ -->
+      <section id="granado-auth-popup" style="margin-top:48px;border-top:1px solid #E5DDC8;padding-top:32px">
+        <div style="font:900 10px/1 'Poppins',system-ui,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#9A7520;margin-bottom:8px">Pesagem</div>
+        <h1 class="gd-h1"><code>&lt;granado-auth-popup&gt;</code></h1>
+        <p class="gd-lead">
+          Popup de <strong>autorização</strong>: pede usuário e senha de um <strong>supervisor</strong> antes de liberar uma ação
+          restrita — por exemplo, ligar a <strong>pesagem manual</strong>. Tem layouts <strong>WEB</strong> e <strong>MOBILE</strong>
+          e não depende de nenhum outro <code>granado-*</code>.
+        </p>
+
+        <div class="gd-note">
+          <strong>O componente não valida a credencial.</strong> Ele só confere se os dois campos foram preenchidos e dispara
+          <code>autenticar</code> com <code>{ usuario, senha }</code>, já travando os campos (<em>VERIFICANDO…</em>). Quem chama a DFC
+          responde: deu certo → <code>el.fechar()</code>; deu errado → <code>el.mostrarErro('mensagem')</code>.
+          Por isso serve para qualquer autorização, não só a da pesagem manual.
+        </div>
+
+        <h2 class="gd-h2">Import</h2>
+        <pre class="gd-code"><span class="tk-tag">&lt;script</span> <span class="tk-attr">src</span>=<span class="tk-str">"[AprisoScripts]/WebComponentsGranado/Pesagem/granado-auth-popup.js"</span><span class="tk-tag">&gt;&lt;/script&gt;</span></pre>
+
+        <h2 class="gd-h2">Uso</h2>
+        <p class="gd-lead">
+          No exemplo, a "DFC" simulada aceita a senha <code>1234</code> (qualquer usuário). Teste também uma senha errada e os
+          campos vazios. O Enter em qualquer campo confirma.
+        </p>
+        <div class="gd-demo" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="gd-codebtn" type="button" aria-label="Ver código" title="Ver código" onclick="gdOpenSnip(this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></button>
+          <button class="gd-btn" type="button" onclick="docAuthAbrir('auto')">🔒 Ligar pesagem manual</button>
+          <button class="gd-btn gd-ghost" type="button" onclick="docAuthAbrir('mobile')">📱 Layout MOBILE</button>
+          <span id="doc-auth-status" class="gd-status"></span>
+          <granado-auth-popup id="doc-auth" open="false"
+              message="A pesagem manual exige autorização de um supervisor."></granado-auth-popup>
+        </div>
+        <script>
+          (function () {
+            function status(t) { var s = document.getElementById('doc-auth-status'); if (s) s.textContent = t; }
+            var el = document.getElementById('doc-auth');
+
+            el.onAutenticar = function (d) {
+              // Simula a chamada da DFC (os campos já estão travados em "VERIFICANDO…").
+              setTimeout(function () {
+                if (d.senha === '1234') {
+                  status('✅ autorizado por ' + d.usuario + ' — pesagem manual liberada');
+                  el.fechar();
+                } else {
+                  el.mostrarErro('Usuário ou senha inválidos.');
+                }
+              }, 700);
+            };
+            el.onClose = function () {
+              var s = document.getElementById('doc-auth-status');
+              if (s && s.textContent.indexOf('✅') !== 0) status('popup fechado');
+            };
+
+            window.docAuthAbrir = function (layout) {
+              status('');
+              el.layout = layout;
+              el.abrir();
+            };
+          })();
+        </script>
+        <pre class="gd-code gd-snip"><span class="tk-tag">&lt;granado-auth-popup</span> <span class="tk-attr">id</span>=<span class="tk-str">"cpt-popup-auth"</span> <span class="tk-attr">open</span>=<span class="tk-str">"false"</span>
+    <span class="tk-attr">message</span>=<span class="tk-str">"A pesagem manual exige autorização de um supervisor."</span>
+    <span class="tk-attr">onautenticar</span>=<span class="tk-str">"Autorizacao.validar(detail.usuario, detail.senha);"</span>
+    <span class="tk-attr">onclose</span>=<span class="tk-str">"Autorizacao.aoFechar();"</span><span class="tk-tag">&gt;</span>
+<span class="tk-tag">&lt;/granado-auth-popup&gt;</span>
+
+<span class="tk-tag">&lt;script&gt;</span>
+  <span class="tk-keyword">var</span> Autorizacao = {
+    validar: <span class="tk-keyword">function</span> (usuario, senha) {
+      <span class="tk-keyword">var</span> el = document.<span class="tk-attr">getElementById</span>(<span class="tk-str">'cpt-popup-auth'</span>);
+      chamarDfc(<span class="tk-str">'ValidarSupervisor'</span>, { usuario: usuario, senha: senha }).then(<span class="tk-keyword">function</span> (r) {
+        <span class="tk-keyword">if</span> (r.Success) el.<span class="tk-attr">fechar</span>();               <span class="tk-comment">// fecha e apaga o que foi digitado</span>
+        <span class="tk-keyword">else</span> el.<span class="tk-attr">mostrarErro</span>(r.Message);           <span class="tk-comment">// mostra o aviso, limpa a senha e destrava</span>
+      });
+    },
+    aoFechar: <span class="tk-keyword">function</span> () { <span class="tk-comment">/* ... */</span> }
+  };
+
+  document.<span class="tk-attr">getElementById</span>(<span class="tk-str">'cpt-popup-auth'</span>).<span class="tk-attr">abrir</span>();   <span class="tk-comment">// abre sempre limpo, com foco no usuário</span>
+<span class="tk-tag">&lt;/script&gt;</span></pre>
+
+        <h2 class="gd-h2">Enter no cockpit</h2>
+        <p class="gd-lead">
+          O cockpit tem um bloqueio global de Enter (<code>bloquearPostbackDoEnter</code>, no <code>index.js</code>) que roda em
+          captura e só libera o popup de leitura. Sem liberar também este popup, o Enter nos campos nunca chega até ele:
+        </p>
+        <pre class="gd-code"><span class="tk-comment">// dentro do bloquearPostbackDoEnter</span>
+<span class="tk-keyword">if</span> (elementoFocado.closest(<span class="tk-str">'granado-auth-popup'</span>)) <span class="tk-keyword">return</span>;</pre>
+
+        <h2 class="gd-h2">API</h2>
+
+        <h3 class="gd-h3">Atributos HTML</h3>
+        <table class="gd-api">
+          <thead>
+            <tr><th style="width:200px">Nome</th><th style="width:150px">Tipo</th><th style="width:170px">Default</th><th>Descrição</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-name">open</td><td class="col-type">string</td><td class="col-default">—</td><td class="col-desc">Use <code>open="false"</code> e abra com <code>abrir()</code>. <strong>Sem esse atributo o popup aparece ao carregar, e o <code>✕</code>/Cancelar não fecham</strong> até a primeira chamada de <code>abrir()</code>.</td></tr>
+            <tr><td class="col-name">title</td><td class="col-type">string</td><td class="col-default">"AUTORIZAÇÃO NECESSÁRIA"</td><td class="col-desc">Tarja pequena no topo.</td></tr>
+            <tr><td class="col-name">subtitle</td><td class="col-type">string</td><td class="col-default">"Login do supervisor"</td><td class="col-desc">Título grande.</td></tr>
+            <tr><td class="col-name">message</td><td class="col-type">string</td><td class="col-default">—</td><td class="col-desc">Texto explicativo acima dos campos.</td></tr>
+            <tr><td class="col-name">width</td><td class="col-type">CSS</td><td class="col-default">"420px"</td><td class="col-desc">Largura máxima do card.</td></tr>
+            <tr><td class="col-name">color</td><td class="col-type">CSS color</td><td class="col-default">#1C5C31</td><td class="col-desc">Cor do detalhe superior e do cadeado.</td></tr>
+            <tr><td class="col-name">layout</td><td class="col-type">"auto" | "web" | "mobile"</td><td class="col-default">"auto"</td><td class="col-desc">Em <code>"auto"</code> segue a largura da tela. O que já foi digitado é mantido ao trocar de layout.</td></tr>
+            <tr><td class="col-name">breakpoint</td><td class="col-type">CSS</td><td class="col-default">"768px"</td><td class="col-desc">Largura máxima considerada mobile no modo <code>"auto"</code>.</td></tr>
+            <tr><td class="col-name">user-label</td><td class="col-type">string</td><td class="col-default">"USUÁRIO"</td><td class="col-desc">Rótulo do campo de usuário.</td></tr>
+            <tr><td class="col-name">password-label</td><td class="col-type">string</td><td class="col-default">"SENHA"</td><td class="col-desc">Rótulo do campo de senha.</td></tr>
+            <tr><td class="col-name">confirm-text</td><td class="col-type">string</td><td class="col-default">"AUTORIZAR"</td><td class="col-desc">Texto do botão confirmar (vira "VERIFICANDO…" enquanto espera).</td></tr>
+            <tr><td class="col-name">cancel-text</td><td class="col-type">string</td><td class="col-default">"CANCELAR"</td><td class="col-desc">Texto do botão cancelar.</td></tr>
+            <tr><td class="col-name">onautenticar / onclose</td><td class="col-type">string (JS)</td><td class="col-default">—</td><td class="col-desc">JS executado no evento, com a variável <code>detail</code> (<code>detail.usuario</code>, <code>detail.senha</code>). Ignorado se a função (<code>.onAutenticar</code> / <code>.onClose</code>) estiver definida.</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="gd-h3">Propriedades / métodos</h3>
+        <table class="gd-api">
+          <thead>
+            <tr><th style="width:260px">Membro</th><th style="width:150px">Tipo</th><th>Descrição</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-name">el.abrir()</td><td class="col-type">method</td><td class="col-desc">Abre <strong>sempre limpo</strong> (sem usuário, senha ou erro anteriores) e foca o usuário.</td></tr>
+            <tr><td class="col-name">el.fechar()</td><td class="col-type">method</td><td class="col-desc">Fecha, <strong>apaga o que foi digitado</strong> e dispara <code>close</code>. Pode ser chamado mais de uma vez sem efeito.</td></tr>
+            <tr><td class="col-name">el.mostrarErro(mensagem)</td><td class="col-type">method</td><td class="col-desc">Mostra a faixa vermelha com a mensagem, apaga só a senha, destrava os campos e foca a senha.</td></tr>
+            <tr><td class="col-name">el.carregando(true|false)</td><td class="col-type">method</td><td class="col-desc">Trava / destrava os campos e o botão confirmar. Já é ligado sozinho ao disparar <code>autenticar</code>. O Cancelar continua ativo.</td></tr>
+            <tr><td class="col-name">el.onAutenticar / el.onClose</td><td class="col-type">function(detail)</td><td class="col-desc">Versões em função dos atributos <code>onautenticar</code> / <code>onclose</code>.</td></tr>
+            <tr><td class="col-name">el.layout / el.isMobile</td><td class="col-type">string / boolean</td><td class="col-desc">Layout escolhido e se o mobile está ativo.</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="gd-h3">Eventos</h3>
+        <p class="gd-lead">Todos são <code>CustomEvent</code> com <code>bubbles: true</code> e <code>composed: true</code>.</p>
+        <table class="gd-api">
+          <thead>
+            <tr><th style="width:150px">Evento</th><th style="width:200px">detail</th><th>Quando</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-name">autenticar</td><td class="col-type">{ usuario, senha }</td><td class="col-desc"><em>AUTORIZAR</em> ou Enter, com os dois campos preenchidos (sem espaços nas pontas). Os campos já ficam travados.</td></tr>
+            <tr><td class="col-name">close</td><td class="col-type">{}</td><td class="col-desc">Fechado pelo <code>✕</code>, Cancelar, Esc ou <code>fechar()</code>.</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="gd-h3">Validações do próprio componente</h3>
+        <table class="gd-api">
+          <thead>
+            <tr><th style="width:340px">Situação</th><th>Aviso</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-desc">Usuário vazio</td><td class="col-desc">"Informe o usuário."</td></tr>
+            <tr><td class="col-desc">Senha vazia</td><td class="col-desc">"Informe a senha."</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="gd-h3">Notas</h3>
+        <ul class="gd-lead" style="padding-left:18px;margin-top:0">
+          <li><strong>Sem autocompletar:</strong> os campos desligam autocomplete e autocorreção — o navegador do tablet sugeria o usuário do operador, que é justamente quem não deve autorizar.</li>
+          <li><strong>Sem fechar no clique fora:</strong> só <code>✕</code>, Cancelar, Esc e <code>fechar()</code> fecham.</li>
+          <li><strong>Enter não recarrega a tela:</strong> o componente impede o postback do Portal do Apriso no Enter (veja o ajuste do cockpit acima).</li>
+          <li><strong>Light DOM + inline:</strong> sem Shadow DOM e sem CSS externo.</li>
         </ul>
       </section>
 
