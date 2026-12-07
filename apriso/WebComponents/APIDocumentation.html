@@ -7284,6 +7284,8 @@ poppins-700.woff2
         <p class="gd-lead">Corpo da requisição (JSON):</p>
         <pre class="gd-code">{
   <span class="tk-key">"WipOrderNo"</span><span class="tk-punc">:</span> <span class="tk-str">"-1"</span><span class="tk-punc">,</span>
+  <span class="tk-key">"WipOrderHeaderLotNo"</span><span class="tk-punc">:</span> <span class="tk-str">"-1"</span><span class="tk-punc">,</span>
+  <span class="tk-key">"WipOrderHeaderProductDescription"</span><span class="tk-punc">:</span> <span class="tk-str">"-1"</span><span class="tk-punc">,</span>
   <span class="tk-key">"ProductNo"</span><span class="tk-punc">:</span> <span class="tk-str">"-1"</span><span class="tk-punc">,</span>
   <span class="tk-key">"PerformanceStatus"</span><span class="tk-punc">:</span> <span class="tk-str">"OK | FORA | -1"</span><span class="tk-punc">,</span>
   <span class="tk-key">"Workcenter"</span><span class="tk-punc">:</span> <span class="tk-str">"-1"</span><span class="tk-punc">,</span>
@@ -7307,6 +7309,18 @@ poppins-700.woff2
               <td class="col-type">string (número)</td>
               <td class="col-req">Sim</td>
               <td class="col-desc">Número da ordem a consultar. Use <code>"-1"</code> para <strong>todas</strong> as ordens, ou um número específico.</td>
+            </tr>
+            <tr>
+              <td class="col-name">WipOrderHeaderLotNo</td>
+              <td class="col-type">string</td>
+              <td class="col-req">Sim</td>
+              <td class="col-desc">Lote do cabeçalho da ordem a filtrar (ex.: <code>"5151|514848"</code>). Use <code>"-1"</code> para <strong>todos</strong>.</td>
+            </tr>
+            <tr>
+              <td class="col-name">WipOrderHeaderProductDescription</td>
+              <td class="col-type">string</td>
+              <td class="col-req">Sim</td>
+              <td class="col-desc">Descrição do produto do cabeçalho da ordem a filtrar. Use <code>"-1"</code> para <strong>todas</strong>.</td>
             </tr>
             <tr>
               <td class="col-name">ProductNo</td>
@@ -7349,7 +7363,8 @@ poppins-700.woff2
   <span class="tk-key">"Message"</span><span class="tk-punc">:</span> <span class="tk-str">"Informações recuperadas com sucesso."</span><span class="tk-punc">,</span>
   <span class="tk-key">"Data"</span><span class="tk-punc">:</span> [
     {
-      <span class="tk-key">"WipOrderNo"</span><span class="tk-punc">:</span> <span class="tk-str">"665065"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductNo"</span><span class="tk-punc">:</span> <span class="tk-str">"S0301C"</span><span class="tk-punc">,</span> <span class="tk-key">"Quantity"</span><span class="tk-punc">:</span> <span class="tk-str">"10000.000"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"WipOrderNo"</span><span class="tk-punc">:</span> <span class="tk-str">"665065"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductNo"</span><span class="tk-punc">:</span> <span class="tk-str">"S0301C"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"WipOrderHeaderProductDescription"</span><span class="tk-punc">:</span> <span class="tk-str">"Descrição do produto"</span><span class="tk-punc">,</span> <span class="tk-key">"Quantity"</span><span class="tk-punc">:</span> <span class="tk-str">"10000.000"</span><span class="tk-punc">,</span>
       <span class="tk-key">"LotNo"</span><span class="tk-punc">:</span> <span class="tk-str">"7465/2025"</span><span class="tk-punc">,</span> <span class="tk-key">"Workcenter"</span><span class="tk-punc">:</span> <span class="tk-str">"MD2_SALA1"</span><span class="tk-punc">,</span>
       <span class="tk-key">"StartDate"</span><span class="tk-punc">:</span> <span class="tk-str">"10/15/2026 8:10:20 AM"</span><span class="tk-punc">,</span> <span class="tk-key">"CompletionDate"</span><span class="tk-punc">:</span> <span class="tk-str">"10/20/2026 4:06:47 PM"</span><span class="tk-punc">,</span>
       <span class="tk-key">"TempoTotalOrdemSegundos"</span><span class="tk-punc">:</span> <span class="tk-str">"460587"</span><span class="tk-punc">,</span> <span class="tk-key">"TempoTotalOrdemMinutos"</span><span class="tk-punc">:</span> <span class="tk-str">"7676"</span><span class="tk-punc">,</span>
@@ -7358,7 +7373,8 @@ poppins-700.woff2
       <span class="tk-key">"PerformancePct"</span><span class="tk-punc">:</span> <span class="tk-str">"0.01"</span><span class="tk-punc">,</span> <span class="tk-key">"PerformanceStatus"</span><span class="tk-punc">:</span> <span class="tk-str">"FORA"</span>
     }<span class="tk-punc">,</span>
     {
-      <span class="tk-key">"WipOrderNo"</span><span class="tk-punc">:</span> <span class="tk-str">"632502"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductNo"</span><span class="tk-punc">:</span> <span class="tk-str">"S0347D"</span><span class="tk-punc">,</span> <span class="tk-key">"Quantity"</span><span class="tk-punc">:</span> <span class="tk-str">"175.000"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"WipOrderNo"</span><span class="tk-punc">:</span> <span class="tk-str">"632502"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductNo"</span><span class="tk-punc">:</span> <span class="tk-str">"S0347D"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"WipOrderHeaderProductDescription"</span><span class="tk-punc">:</span> <span class="tk-str">"Descrição do produto"</span><span class="tk-punc">,</span> <span class="tk-key">"Quantity"</span><span class="tk-punc">:</span> <span class="tk-str">"175.000"</span><span class="tk-punc">,</span>
       <span class="tk-key">"LotNo"</span><span class="tk-punc">:</span> <span class="tk-str">"7026/2025"</span><span class="tk-punc">,</span> <span class="tk-key">"Workcenter"</span><span class="tk-punc">:</span> <span class="tk-str">"MD2_SALA1"</span><span class="tk-punc">,</span>
       <span class="tk-key">"StartDate"</span><span class="tk-punc">:</span> <span class="tk-str">"10/28/2026 10:01:01 AM"</span><span class="tk-punc">,</span> <span class="tk-key">"CompletionDate"</span><span class="tk-punc">:</span> <span class="tk-str">"10/28/2026 10:04:38 AM"</span><span class="tk-punc">,</span>
       <span class="tk-key">"TempoTotalOrdemSegundos"</span><span class="tk-punc">:</span> <span class="tk-str">"217"</span><span class="tk-punc">,</span> <span class="tk-key">"TempoTotalOrdemMinutos"</span><span class="tk-punc">:</span> <span class="tk-str">"4"</span><span class="tk-punc">,</span>
@@ -7389,6 +7405,7 @@ poppins-700.woff2
           <tbody>
             <tr><td class="col-name">WipOrderNo</td><td class="col-type">string (número)</td><td class="col-desc">Número da ordem de pesagem.</td></tr>
             <tr><td class="col-name">ProductNo</td><td class="col-type">string</td><td class="col-desc">Código do produto (granel) da ordem.</td></tr>
+            <tr><td class="col-name">WipOrderHeaderProductDescription</td><td class="col-type">string</td><td class="col-desc">Descrição do produto do cabeçalho da ordem.</td></tr>
             <tr><td class="col-name">Quantity</td><td class="col-type">string (número)</td><td class="col-desc">Quantidade da ordem.</td></tr>
             <tr><td class="col-name">LotNo</td><td class="col-type">string</td><td class="col-desc">Número do lote (ex.: <code>"7465/2025"</code>).</td></tr>
             <tr><td class="col-name">Workcenter</td><td class="col-type">string</td><td class="col-desc">Centro de trabalho/sala da ordem (ex.: <code>"MD2_SALA1"</code>).</td></tr>
@@ -7407,7 +7424,7 @@ poppins-700.woff2
 
         <h3 class="gd-h3">Notas</h3>
         <ul class="gd-lead" style="padding-left:18px;margin-top:0">
-          <li><strong>Filtros <code>-1</code>:</strong> <code>WipOrderNo</code>, <code>ProductNo</code> e <code>Workcenter</code> aceitam <code>"-1"</code> para não filtrar (todas as ordens / todos os produtos / todos os centros de trabalho).</li>
+          <li><strong>Filtros <code>-1</code>:</strong> <code>WipOrderNo</code>, <code>WipOrderHeaderLotNo</code>, <code>WipOrderHeaderProductDescription</code>, <code>ProductNo</code> e <code>Workcenter</code> aceitam <code>"-1"</code> para não filtrar.</li>
           <li><strong><code>PerformanceStatus</code> de entrada:</strong> use <code>"-1"</code> para trazer os dois status; ou apenas <code>"OK"</code> / <code>"FORA"</code> para filtrar.</li>
           <li><strong>Cálculo:</strong> <code>PerformancePct</code> = <code>TempoPecaXQuantidade</code> ÷ <code>TempoTotalOrdem</code> × 100 — quanto maior, melhor.</li>
         </ul>
