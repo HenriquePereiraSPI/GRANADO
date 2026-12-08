@@ -112,7 +112,10 @@
                            de busca (filtro por substring case-insensitive).
                            Tambem exibe filtro global a direita do titulo.
                            Filtros aplicam antes da paginacao e do export.
-     isenablesort        - "false" desativa ordenacao. Default: true.
+                           A busca casa com o valor puro OU com o texto exibido
+                           pelo onrender (ex.: "NEW" renderizado como "NOVO"
+                           acha por "new" e por "novo"; tags HTML nao contam).
+     isenablesort       - "false" desativa ordenacao. Default: true.
                            Quando ativo, header da coluna vira clicavel e
                            cicla: nada -> ascendente -> descendente -> nada.
                            Ordenacao aplica entre filtro e paginacao.
@@ -195,6 +198,7 @@ if (!customElements.get('granado-table')) {
       this._advOpen = false;
       this._advApplied = false;     // ultimo "Filtrar" tinha algum valor (funil preenchido)
       this._advFns = {};
+      this._dispCache = null;       // texto exibido (onrender) por linha/coluna, p/ o filtro
     }
 
     connectedCallback() {
@@ -220,6 +224,8 @@ if (!customElements.get('granado-table')) {
     attributeChangedCallback(name) {
       if (name === 'rows' || name === 'pagesize' || name === 'isenablepagination') this._page = 0;
       if (name === 'rows' || name === 'columns') this._expanded = new Set();   // dados novos: recolhe tudo
+      // O que aparece na tela mudou: descarta o cache de texto exibido do filtro.
+      if (name === 'rows' || name === 'columns' || name === 'onrender') this._dispCache = null;
       this.render();
     }
 
@@ -260,7 +266,7 @@ if (!customElements.get('granado-table')) {
 
       const isFilterEnabled = this.getAttribute('isenablefilter') !== 'false';
       const isSortEnabled = this.getAttribute('isenablesort') !== 'false';
-      const filteredRows = isFilterEnabled ? this._applyFilters(allRows, columns) : allRows;
+      const filteredRows = isFilterEnabled ? this._applyFilters(allRows, columns, onRender) : allRows;
       const sortedRows = isSortEnabled ? this._applySort(filteredRows) : filteredRows;
 
       const isPaginated = this.getAttribute('isenablepagination') === 'true';
@@ -920,27 +926,51 @@ if (!customElements.get('granado-table')) {
     // Filtros por coluna
     // ------------------------------------------------------------
 
-    _applyFilters(rows, columns) {
+    // A linha passa se o termo bater com o valor PURO (ex.: "NEW") OU com o texto
+    // EXIBIDO pelo onrender (ex.: "NOVO"), sem HTML.
+    _applyFilters(rows, columns, onRender) {
       const colFilters = Object.entries(this._filters).filter(([, v]) => v && v.trim());
       const globalSearch = (this._globalFilter || '').toLowerCase().trim();
       if (colFilters.length === 0 && !globalSearch) return rows;
 
+      const colByKey = {};
+      columns.forEach(c => { colByKey[c.key] = c; });
+      const matches = (row, key, search) => {
+        const cell = row[key];
+        if (String(cell == null ? '' : cell).toLowerCase().includes(search)) return true;
+        const col = colByKey[key];
+        return !!col && this._displayText(row, col, onRender).includes(search);
+      };
+
       return rows.filter(row => {
         for (const [key, val] of colFilters) {
-          const cell = row[key];
-          const search = val.toLowerCase().trim();
-          if (!String(cell == null ? '' : cell).toLowerCase().includes(search)) return false;
+          if (!matches(row, key, val.toLowerCase().trim())) return false;
         }
         if (globalSearch) {
-          const matches = columns.some(col => {
-            if (col.filterable === false) return false;
-            const cell = row[col.key];
-            return String(cell == null ? '' : cell).toLowerCase().includes(globalSearch);
-          });
-          if (!matches) return false;
+          const ok = columns.some(col => col.filterable !== false && matches(row, col.key, globalSearch));
+          if (!ok) return false;
         }
         return true;
       });
+    }
+
+    // Texto exibido da célula (onrender -> sem HTML -> minúsculo), em cache.
+    // Calculado só quando o filtro precisa (sob demanda, por célula) e reaproveitado
+    // nas próximas teclas/renders. Indexado pela posição original da linha (row.__i),
+    // pois as linhas são recriadas a cada render (JSON.parse do atributo "rows").
+    // Descartado em attributeChangedCallback quando mudam rows / columns / onrender.
+    _displayText(row, col, onRender) {
+      if (!this._dispCache) this._dispCache = [];
+      const i = row.__i;
+      let entry = this._dispCache[i];
+      if (!entry) entry = this._dispCache[i] = Object.create(null);
+      if (!(col.key in entry)) {
+        let out;
+        try { out = onRender(row[col.key], col, row, i); }
+        catch (e) { out = row[col.key]; }
+        entry[col.key] = this._cellText(out).toLowerCase();
+      }
+      return entry[col.key];
     }
 
     _renderGlobalFilter() {
