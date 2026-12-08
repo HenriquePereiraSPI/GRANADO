@@ -201,7 +201,7 @@ async function aplicarModulos() {
         var label = mod.querySelector('.sb-module-btn .sb-label');
         if (!label) return;                          // sem rótulo → não é gated, fica visível
 
-        var role = label.textContent.trim();
+        var role = label.id;
         var temRole = codigos.indexOf(role) !== -1;
         mod.hidden = !temRole;                       // tem → aparece; não tem → some
     });
