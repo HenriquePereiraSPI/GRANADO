@@ -12600,6 +12600,72 @@ GranadoQuantityPopup.<span class="tk-attr">show</span>({ type: <span class="tk-s
           <li><strong><code>icon=""</code>:</strong> não exibe ícone (só o número).</li>
         </ul>
 
+        <h2 class="gd-h2">Último botão personalizado (<code>LastButtonText</code> · <code>LastButtonColor</code> · <code>LastButtonIcon</code>)</h2>
+        <p class="gd-lead">
+          Altera <strong>apenas o último botão</strong> da grade (o do <code>max</code>): texto no lugar do número,
+          cor própria (texto, ícone e borda; o fundo usa um tom claro dela) e ícone próprio. Útil para uma opção
+          especial, como <strong>"SEM GAIOLA"</strong> no lugar do 9. Ao clicar nele, o <code>detail</code> traz
+          <code>isLastButton: true</code> e <code>label</code> com o texto; <code>quantity</code> continua sendo o
+          <code>max</code>. Por isso, <strong>trate pelo <code>isLastButton</code></strong>.
+        </p>
+        <div class="gd-demo" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="gd-codebtn" type="button" aria-label="Ver código" title="Ver código" onclick="gdOpenSnip(this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></button>
+          <button type="button" onclick="docQtySemGaiola()" style="font:700 13px/1.4 'Poppins',system-ui,Arial,sans-serif;padding:9px 16px;border:1px solid #8C1A1A;border-radius:7px;background:#8C1A1A;color:#fff;cursor:pointer">🚫 1 a 8 + "SEM GAIOLA" (show)</button>
+          <button type="button" onclick="document.getElementById('doc-qty-last-html').open()" style="font:700 13px/1.4 'Poppins',system-ui,Arial,sans-serif;padding:9px 16px;border:1px solid #9A5A00;border-radius:7px;background:#9A5A00;color:#fff;cursor:pointer">Mesmo exemplo (HTML)</button>
+          <span id="doc-qty-last-status" style="font-size:12px;color:#8A9E8E"></span>
+          <granado-quantity-popup id="doc-qty-last-html" type="warning" title="Nenhuma gaiola criada para a ordem"
+            message="Escolha quantas gaiolas criar, ou SEM GAIOLA para seguir sem gaiola."
+            min="1" max="9" suggested="3" open="false"
+            LastButtonText="SEM GAIOLA" LastButtonColor="#8C1A1A" LastButtonIcon="🚫"></granado-quantity-popup>
+          <pre class="gd-code gd-snip"><span class="tk-comment">// API estática: o 9 vira "SEM GAIOLA"</span>
+GranadoQuantityPopup.<span class="tk-attr">show</span>({
+  type: <span class="tk-str">'warning'</span>, min: <span class="tk-keyword">1</span>, max: <span class="tk-keyword">9</span>, suggested: <span class="tk-keyword">3</span>,
+  title: <span class="tk-str">'Nenhuma gaiola criada para a ordem'</span>,
+  message: <span class="tk-str">'Escolha quantas gaiolas criar, ou SEM GAIOLA para seguir sem gaiola.'</span>,
+  LastButtonText: <span class="tk-str">'SEM GAIOLA'</span>,
+  LastButtonColor: <span class="tk-str">'#8C1A1A'</span>,
+  LastButtonIcon: <span class="tk-str">'🚫'</span>,
+  onSelect: <span class="tk-keyword">function</span> (detail) {
+    <span class="tk-keyword">if</span> (detail.isLastButton) { seguirSemGaiola(); <span class="tk-keyword">return</span>; }   <span class="tk-comment">// clicou em "SEM GAIOLA"</span>
+    criarGaiolas(detail.quantity);                                   <span class="tk-comment">// 1 a 8 (ou manual)</span>
+  }
+});
+
+<span class="tk-comment">&lt;!-- Declarativo (HTML): atributos direto na tag --&gt;</span>
+<span class="tk-tag">&lt;granado-quantity-popup</span> <span class="tk-attr">id</span>=<span class="tk-str">"popGaiola"</span> <span class="tk-attr">type</span>=<span class="tk-str">"warning"</span> <span class="tk-attr">title</span>=<span class="tk-str">"Nenhuma gaiola criada para a ordem"</span>
+    <span class="tk-attr">min</span>=<span class="tk-str">"1"</span> <span class="tk-attr">max</span>=<span class="tk-str">"9"</span> <span class="tk-attr">suggested</span>=<span class="tk-str">"3"</span> <span class="tk-attr">open</span>=<span class="tk-str">"false"</span>
+    <span class="tk-attr">LastButtonText</span>=<span class="tk-str">"SEM GAIOLA"</span> <span class="tk-attr">LastButtonColor</span>=<span class="tk-str">"#8C1A1A"</span> <span class="tk-attr">LastButtonIcon</span>=<span class="tk-str">"🚫"</span><span class="tk-tag">&gt;&lt;/granado-quantity-popup&gt;</span>
+<span class="tk-tag">&lt;script&gt;</span>
+  document.<span class="tk-attr">getElementById</span>(<span class="tk-str">'popGaiola'</span>).addEventListener(<span class="tk-str">'select'</span>, <span class="tk-keyword">function</span> (e) {
+    <span class="tk-keyword">if</span> (e.detail.isLastButton) seguirSemGaiola();
+    <span class="tk-keyword">else</span> criarGaiolas(e.detail.quantity);
+  });
+<span class="tk-tag">&lt;/script&gt;</span></pre>
+        </div>
+        <script>
+          function docQtyLastStatus(detail) {
+            var s = document.getElementById('doc-qty-last-status');
+            if (s) s.textContent = detail.isLastButton ? '➡ ' + detail.label + ' (isLastButton = true, quantity = ' + detail.quantity + ')' : '➡ Quantidade: ' + detail.quantity;
+          }
+          function docQtySemGaiola() {
+            GranadoQuantityPopup.show({
+              type: 'warning', min: 1, max: 9, suggested: 3,
+              title: 'Nenhuma gaiola criada para a ordem',
+              message: 'Escolha quantas gaiolas criar, ou SEM GAIOLA para seguir sem gaiola.',
+              LastButtonText: 'SEM GAIOLA', LastButtonColor: '#8C1A1A', LastButtonIcon: '🚫',
+              onSelect: docQtyLastStatus
+            });
+          }
+          (function () {
+            var el = document.getElementById('doc-qty-last-html');
+            if (el) el.addEventListener('select', function (e) { docQtyLastStatus(e.detail); });
+          })();
+        </script>
+        <ul class="gd-lead" style="padding-left:18px;margin-top:0">
+          <li><strong>Só o que for informado muda:</strong> sem <code>LastButtonText</code> o número continua; sem <code>LastButtonIcon</code> usa o mesmo ícone dos demais (a gaiola sai na cor de <code>LastButtonColor</code>); <code>LastButtonIcon=""</code> remove o ícone.</li>
+          <li><strong>Entrada manual:</strong> digitar o mesmo número do <code>max</code> <strong>não</strong> conta como último botão (<code>isLastButton: false</code>).</li>
+        </ul>
+
         <h2 class="gd-h2">API</h2>
 
         <h3 class="gd-h3">Atributos</h3>
@@ -12615,6 +12681,9 @@ GranadoQuantityPopup.<span class="tk-attr">show</span>({ type: <span class="tk-s
             <tr><td class="col-name">min</td><td class="col-type">number</td><td class="col-default">1</td><td class="col-desc">Menor valor da grade de botões.</td></tr>
             <tr><td class="col-name">max</td><td class="col-type">number</td><td class="col-default">9</td><td class="col-desc">Maior valor da grade de botões.</td></tr>
             <tr><td class="col-name">suggested</td><td class="col-type">number</td><td class="col-default">—</td><td class="col-desc">Valor sugerido — botão destacado em dourado com selo "sugerido".</td></tr>
+            <tr><td class="col-name">LastButtonText</td><td class="col-type">string</td><td class="col-default">—</td><td class="col-desc">Texto do <strong>último botão</strong> (o do <code>max</code>) no lugar do número. Ex.: <code>"SEM GAIOLA"</code>.</td></tr>
+            <tr><td class="col-name">LastButtonColor</td><td class="col-type">string (hex)</td><td class="col-default">—</td><td class="col-desc">Cor do texto, ícone e borda do último botão; o fundo usa um tom claro dela. Ex.: <code>"#8C1A1A"</code>.</td></tr>
+            <tr><td class="col-name">LastButtonIcon</td><td class="col-type">string</td><td class="col-default">ícone dos demais</td><td class="col-desc">Emoji do último botão. <code>""</code> = sem ícone.</td></tr>
             <tr><td class="col-name">confirm-text</td><td class="col-type">string</td><td class="col-default">"Criar"</td><td class="col-desc">Texto do botão da entrada manual.</td></tr>
             <tr><td class="col-name">allow-manual</td><td class="col-type">string</td><td class="col-default">exibida</td><td class="col-desc"><code>allow-manual="false"</code> oculta a entrada manual.</td></tr>
             <tr><td class="col-name">close-on-backdrop</td><td class="col-type">boolean</td><td class="col-default">false</td><td class="col-desc"><code>"true"</code> permite <strong>fechar ao clicar fora</strong> (backdrop). Por padrão <strong>não fecha</strong> ao clicar fora. Em JS: <code>.closeOnBackdrop</code>.</td></tr>
@@ -12629,7 +12698,7 @@ GranadoQuantityPopup.<span class="tk-attr">show</span>({ type: <span class="tk-s
             <tr><th style="width:130px">Evento</th><th style="width:200px">detail</th><th>Quando</th></tr>
           </thead>
           <tbody>
-            <tr><td class="col-name">select</td><td class="col-type">{ quantity, type }</td><td class="col-desc">Clique num botão de quantidade ou no "Criar" (manual). Cancelar/✕/clique fora <strong>não</strong> emitem — apenas fecham.</td></tr>
+            <tr><td class="col-name">select</td><td class="col-type">{ quantity, type, isLastButton, label }</td><td class="col-desc">Clique num botão de quantidade ou no "Criar" (manual). <code>isLastButton</code> = <code>true</code> só no último botão personalizado (<code>LastButton*</code>); <code>label</code> = <code>LastButtonText</code> nesse caso. Cancelar/✕/clique fora <strong>não</strong> emitem — apenas fecham.</td></tr>
           </tbody>
         </table>
 
@@ -12640,7 +12709,7 @@ GranadoQuantityPopup.<span class="tk-attr">show</span>({ type: <span class="tk-s
           </thead>
           <tbody>
             <tr><td class="col-name">.open() / .close()</td><td class="col-desc">Exibe / oculta (remove do DOM se criado via API estática).</td></tr>
-            <tr><td class="col-name">GranadoQuantityPopup.show(opts)</td><td class="col-desc"><code>opts = { title, message, type, icon, min, max, suggested, confirmText, allowManual, onSelect }</code> — <code>onSelect</code> pode ser função.</td></tr>
+            <tr><td class="col-name">GranadoQuantityPopup.show(opts)</td><td class="col-desc"><code>opts = { title, message, type, icon, min, max, suggested, confirmText, allowManual, LastButtonText, LastButtonColor, LastButtonIcon, onSelect }</code> — <code>onSelect</code> pode ser função.</td></tr>
           </tbody>
         </table>
 

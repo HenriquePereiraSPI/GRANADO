@@ -16,6 +16,13 @@
      min          - menor valor da grade (default 1)
      max          - maior valor da grade (default 9)
      suggested    - valor sugerido (destacado). Opcional.
+     LastButtonText  - (opcional) personaliza APENAS o ultimo botao da grade (o do "max").
+     LastButtonColor   Text: texto no lugar do numero (ex.: "SEM GAIOLA").
+     LastButtonIcon    Color: cor do texto/icone/borda (fundo = tom claro dela; ex.: "#8C1A1A").
+                       Icon: emoji do botao; "" = sem icone; sem informar = mesmo icone dos demais.
+                       (No HTML os nomes sao case-insensitive: lastbuttontext etc.)
+                       Ao clicar nele, detail.quantity continua = max, com
+                       detail.isLastButton = true e detail.label = LastButtonText.
      confirm-text - texto do botão da entrada manual (default "Criar")
      allow-manual - "false" oculta a entrada manual (default exibida)
      close-on-backdrop - "true" permite fechar ao clicar fora (backdrop). Default:
@@ -24,7 +31,9 @@
      onSelect     - (opcional) string JS executada ao escolher (recebe event, detail)
 
    ── Eventos (CustomEvent, bubbles)
-     "select" -> detail { quantity, type }
+     "select" -> detail { quantity, type, isLastButton, label }
+                 (isLastButton = true so no ultimo botao com LastButton* configurado;
+                  label = LastButtonText nesse caso, senao "")
    (Cancelar, o X e o clique fora apenas fecham — sem evento.)
 
    ── Propriedades / métodos JS
@@ -32,7 +41,9 @@
      el.open()  ·  el.close()
 
    ── API estática
-     GranadoQuantityPopup.show({ title, message, type, icon, min, max, suggested, onSelect })
+     GranadoQuantityPopup.show({ title, message, type, icon, min, max, suggested,
+                                 LastButtonText, LastButtonColor, LastButtonIcon, onSelect })
+       - LastButton* tambem aceitos em camelCase (lastButtonText...).
        - onSelect pode ser uma função (recebe detail).
 
    ── Exemplo
@@ -76,9 +87,18 @@ if (!customElements.get('granado-quantity-popup')) {
     return PALETTE[t] ? t : 'info';
   }
   function toInt(v, def) { const n = parseInt(v, 10); return isNaN(n) ? def : n; }
+  // Mistura uma cor hex (#RGB/#RRGGBB) com branco (t = 0..1 de branco). Nao-hex -> null.
+  function tintHex(hex, t) {
+    let h = String(hex || '').trim().replace('#', '');
+    if (h.length === 3) h = h.split('').map(c => c + c).join('');
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) return null;
+    const ch = i => Math.round(parseInt(h.substr(i, 2), 16) * (1 - t) + 255 * t).toString(16).padStart(2, '0');
+    return '#' + ch(0) + ch(2) + ch(4);
+  }
+  const LAST_ATTRS = { lastbuttontext: 'lastButtonText', lastbuttoncolor: 'lastButtonColor', lastbuttonicon: 'lastButtonIcon' };
 
   class GranadoQuantityPopup extends HTMLElement {
-    static get observedAttributes() { return ['title', 'message', 'type', 'icon', 'min', 'max', 'suggested', 'confirm-text', 'allow-manual', 'close-on-backdrop', 'open']; }
+    static get observedAttributes() { return ['title', 'message', 'type', 'icon', 'min', 'max', 'suggested', 'confirm-text', 'allow-manual', 'close-on-backdrop', 'open', 'lastbuttontext', 'lastbuttoncolor', 'lastbuttonicon']; }
 
     // ------------------------------------------------------------
     // API estática
@@ -93,6 +113,13 @@ if (!customElements.get('granado-quantity-popup')) {
       if (opts.confirmText != null) el.setAttribute('confirm-text', String(opts.confirmText));
       if (opts.allowManual === false) el.setAttribute('allow-manual', 'false');
       if (opts.closeOnBackdrop != null) el.setAttribute('close-on-backdrop', opts.closeOnBackdrop ? 'true' : 'false');
+      // LastButtonText / LastButtonColor / LastButtonIcon (aceita PascalCase e camelCase)
+      Object.keys(LAST_ATTRS).forEach((attr) => {
+        const camel = LAST_ATTRS[attr];
+        const pascal = camel.charAt(0).toUpperCase() + camel.slice(1);
+        const v = opts[pascal] != null ? opts[pascal] : opts[camel];
+        if (v != null) el.setAttribute(attr, String(v));
+      });
       if (opts.onSelect != null && typeof opts.onSelect !== 'function') el.setAttribute('onSelect', String(opts.onSelect));
       el._autoRemove = true;
       if (typeof opts.onSelect === 'function') el._onSelectFn = opts.onSelect;  // mantém função
@@ -105,7 +132,7 @@ if (!customElements.get('granado-quantity-popup')) {
     // Ciclo de vida
     // ------------------------------------------------------------
     connectedCallback() {
-      ['message', 'type', 'icon'].forEach((p) => {
+      ['message', 'type', 'icon', 'lastButtonText', 'lastButtonColor', 'lastButtonIcon'].forEach((p) => {
         if (Object.prototype.hasOwnProperty.call(this, p)) { const v = this[p]; delete this[p]; this[p] = v; }
       });
       if (this.getAttribute('open') === 'false') this.style.display = 'none';
@@ -131,6 +158,15 @@ if (!customElements.get('granado-quantity-popup')) {
     set max(v) { this.setAttribute('max', String(v)); }
     get suggested() { const s = this.getAttribute('suggested'); return s == null ? null : toInt(s, null); }
     set suggested(v) { this.setAttribute('suggested', String(v)); }
+    // Último botão personalizado. null/undefined remove o atributo.
+    get lastButtonText() { return this.getAttribute('lastbuttontext'); }
+    set lastButtonText(v) { if (v == null) this.removeAttribute('lastbuttontext'); else this.setAttribute('lastbuttontext', String(v)); }
+    get lastButtonColor() { return this.getAttribute('lastbuttoncolor'); }
+    set lastButtonColor(v) { if (v == null) this.removeAttribute('lastbuttoncolor'); else this.setAttribute('lastbuttoncolor', String(v)); }
+    get lastButtonIcon() { return this.getAttribute('lastbuttonicon'); }
+    set lastButtonIcon(v) { if (v == null) this.removeAttribute('lastbuttonicon'); else this.setAttribute('lastbuttonicon', String(v)); }
+    // Há alguma personalização do último botão?
+    _hasLastCustom() { return this.hasAttribute('lastbuttontext') || this.hasAttribute('lastbuttoncolor') || this.hasAttribute('lastbuttonicon'); }
     // Fechar ao clicar fora? Default: false (não fecha). Só fecha com "true".
     _closeOnBackdrop() { return this.getAttribute('close-on-backdrop') === 'true'; }
     get closeOnBackdrop() { return this._closeOnBackdrop(); }
@@ -174,18 +210,35 @@ if (!customElements.get('granado-quantity-popup')) {
       const hasIconAttr = this.hasAttribute('icon');
       const iconVal = this.getAttribute('icon');
 
+      // Último botão personalizado (LastButtonText / LastButtonColor / LastButtonIcon)
+      const lastCustom = this._hasLastCustom();
+      const lastText = this.getAttribute('lastbuttontext') || '';
+      const lastColor = (this.getAttribute('lastbuttoncolor') || '').trim();
+      const hasLastIcon = this.hasAttribute('lastbuttonicon');
+      const lastIcon = this.getAttribute('lastbuttonicon');
+
       // Grade de botões min..max
       let btns = '';
       for (let n = min; n <= max; n++) {
         const s = (sug != null && n === sug);
-        const cor = s ? GOLD_DARK : VERDE_ESC;
-        const iconHtml = hasIconAttr
-          ? (iconVal ? `<span style="font-size:22px;line-height:1">${this._esc(iconVal)}</span>` : '')
+        const isLast = lastCustom && n === max;
+        let cor = s ? GOLD_DARK : VERDE_ESC;
+        let borda = s ? GOLD : BORDER2;
+        let fundo = s ? GOLD_DIM : SURFACE2;
+        if (isLast && lastColor) { cor = lastColor; borda = lastColor; fundo = tintHex(lastColor, 0.88) || SURFACE2; }
+        // Ícone: no último botão, LastButtonIcon (se informado) vence o "icon" geral.
+        const useIconAttr = (isLast && hasLastIcon) ? true : hasIconAttr;
+        const useIconVal = (isLast && hasLastIcon) ? lastIcon : iconVal;
+        const iconHtml = useIconAttr
+          ? (useIconVal ? `<span style="font-size:22px;line-height:1">${this._esc(useIconVal)}</span>` : '')
           : this._cageSvg(cor, 30);
+        const labelHtml = (isLast && lastText)
+          ? `<span style="font:900 11px/1.15 ${FONT};letter-spacing:.04em;text-transform:uppercase;text-align:center;padding:0 4px;margin-top:3px">${this._esc(lastText)}</span>`
+          : `<span style="font:900 17px/1 ${MONO}">${n}</span>`;
         btns +=
-          `<button type="button" data-role="qty" data-qty="${n}" title="${n}" style="position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:74px !important;border:2px solid ${s ? GOLD : BORDER2};border-radius:10px;background:${s ? GOLD_DIM : SURFACE2};color:${cor};cursor:pointer;padding-bottom:${s ? '11px' : '0'}">` +
+          `<button type="button" data-role="qty" data-qty="${n}"${isLast ? ' data-last="1"' : ''} title="${this._esc(isLast && lastText ? lastText : n)}" style="position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:74px !important;border:2px solid ${this._esc(borda)};border-radius:10px;background:${this._esc(fundo)};color:${this._esc(cor)};cursor:pointer;padding-bottom:${s ? '11px' : '0'}">` +
             iconHtml +
-            `<span style="font:900 17px/1 ${MONO}">${n}</span>` +
+            labelHtml +
             (s ? '<span style="position:absolute;bottom:3px;left:0;right:0;font:900 7px/1 ' + FONT + ';letter-spacing:.08em;text-transform:uppercase">sugerido</span>' : '') +
           `</button>`;
       }
@@ -233,7 +286,7 @@ if (!customElements.get('granado-quantity-popup')) {
       if (overlay && box) overlay.addEventListener('mousedown', function (e) { if (e.target === overlay && self._closeOnBackdrop()) self.close(); });
 
       this.querySelectorAll('[data-role="qty"]').forEach(function (b) {
-        b.addEventListener('click', function (ev) { self._emit(toInt(b.getAttribute('data-qty'), 1), ev); });
+        b.addEventListener('click', function (ev) { self._emit(toInt(b.getAttribute('data-qty'), 1), ev, b.getAttribute('data-last') === '1'); });
       });
       const confirm = this.querySelector('[data-role="confirm"]');
       const manual = this.querySelector('[data-role="manual"]');
@@ -248,8 +301,13 @@ if (!customElements.get('granado-quantity-popup')) {
       this._emit(n, ev);
     }
 
-    _emit(quantity, ev) {
-      const detail = { quantity: quantity, type: this.type };
+    _emit(quantity, ev, isLast) {
+      const detail = {
+        quantity: quantity,
+        type: this.type,
+        isLastButton: !!isLast,
+        label: isLast ? (this.getAttribute('lastbuttontext') || '') : ''
+      };
       this.dispatchEvent(new CustomEvent('select', { bubbles: true, composed: true, detail: detail }));
       if (typeof this._onSelectFn === 'function') this._onSelectFn(detail, ev);
       const h = this.getAttribute('onselect');
