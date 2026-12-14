@@ -13837,6 +13837,82 @@ g.data = [
   });
 <span class="tk-tag">&lt;/script&gt;</span></pre>
 
+        <h2 class="gd-h2">Com a árvore da <code>GRD_API_GetOrganizationalTree</code></h2>
+        <p class="gd-lead">
+          O <code>data</code> também aceita <strong>direto o <code>Tree</code></strong> retornado pela
+          <a class="gd-link" href="APIDocumentation.html#GRD_API_GetOrganizationalTree">GRD_API_GetOrganizationalTree</a>
+          (detectado automaticamente). O popup começa pelas <strong>Production Lines</strong>; ao clicar numa
+          linha, abre os <strong>Workcenters</strong> dela — para voltar, clique na <strong>própria linha</strong> (‹ 🏭 MD1) no topo. Ao escolher o
+          workcenter, os <strong>equipamentos</strong> — todos os filhos dele — aparecem no dropdown, como no
+          formato normal. No confirm, além dos campos de sempre, vêm <code>productionLine</code>,
+          <code>workcenter</code> e <code>node</code>, e o <code>equipamento</code> traz o <code>data</code> da API
+          (ex.: <code>equipamento.data.ResourceName</code>).
+        </p>
+        <div class="gd-demo" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="gd-codebtn" type="button" aria-label="Ver código" title="Ver código" onclick="gdOpenSnip(this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></button>
+          <button type="button" onclick="docBoxArvore()" style="font:700 13px/1.4 'Poppins',system-ui,Arial,sans-serif;padding:9px 16px;border:1px solid #9A7520;border-radius:7px;background:#9A7520;color:#fff;cursor:pointer">🏭 Linha → Workcenter → Equipamento</button>
+          <span id="doc-box-tree-status" style="font-size:12px;color:#8A9E8E"></span>
+        </div>
+        <script>
+          // Mesmo formato do "Tree" da GRD_API_GetOrganizationalTree (mock).
+          function docBoxNo(id, label, icon, tipo, status, pai, filhos) {
+            return { id: id, label: label, icon: icon, dot: status === 'STOPPED' ? '#8C1A1A' : undefined, dotPulse: status === 'STOPPED',
+              data: { ResourceID: +id, EquipmentTypeName: tipo, Equipment: label, ResourceName: 'R' + id, Status: status, Parent: pai },
+              children: filhos || [] };
+          }
+          var DOC_BOX_TREE = [
+            docBoxNo('100000120', 'MD1', 'linha', 'Production Line', 'RUNNING', '', [
+              docBoxNo('100000115', 'MD1_SALA1', 'sala', 'Workcenter', 'RUNNING', 'MD1', [
+                docBoxNo('100000083', 'S1_TOLEDO 3400/9', 'balanca', 'Scale', 'RUNNING', 'MD1_SALA1'),
+                docBoxNo('100000084', 'S2_TOLEDO 3400/9', 'balanca', 'Scale', 'RUNNING', 'MD1_SALA1')
+              ]),
+              docBoxNo('100000116', 'MD1_SALA2', 'sala', 'Workcenter', 'STOPPED', 'MD1', [
+                docBoxNo('100000085', 'S3_TOLEDO 2098', 'balanca', 'Scale', 'STOPPED', 'MD1_SALA2')
+              ])
+            ]),
+            docBoxNo('100000121', 'MD2', 'linha', 'Production Line', 'RUNNING', '', [
+              docBoxNo('100000096', 'MD2_SALA1', 'sala', 'Workcenter', 'RUNNING', 'MD2', [
+                docBoxNo('100000090', 'S1_FILIZOLA', 'balanca', 'Scale', 'RUNNING', 'MD2_SALA1'),
+                docBoxNo('100000091', 'S2_FILIZOLA', 'balanca', 'Scale', 'RUNNING', 'MD2_SALA1'),
+                docBoxNo('100000092', 'S3_FILIZOLA', 'balanca', 'Scale', 'RUNNING', 'MD2_SALA1')
+              ])
+            ])
+          ];
+          function docBoxArvore() {
+            GranadoBoxPopup.show({
+              title: '🧪 Registro de Checklist',
+              subtitle: 'Escolha a sala',
+              equipLabel: 'Balança',
+              data: DOC_BOX_TREE,
+              onConfirm: function (d) {
+                var s = document.getElementById('doc-box-tree-status');
+                if (s) s.textContent = '✅ ' + d.productionLine.label + ' › ' + d.workcenter.label +
+                  (d.equipamento ? ' › ' + d.equipamento.descricao + ' (ResourceName ' + d.equipamento.data.ResourceName + ')' : ' (sem equipamento)');
+              }
+            });
+          }
+        </script>
+        <pre class="gd-code gd-snip"><span class="tk-tag">&lt;script&gt;</span>
+  <span class="tk-keyword">var</span> resp = <span class="tk-keyword">await</span> callDFCAsync(ctx, <span class="tk-str">'GRD_API_GetOrganizationalTree'</span>, {});
+  <span class="tk-keyword">var</span> tree = resp.responseResultData.Tree;   <span class="tk-comment">// [ { id, label, icon, data, children: [ workcenters ] } ]</span>
+
+  GranadoBoxPopup.<span class="tk-attr">show</span>({
+    title: <span class="tk-str">'🧪 Registro de Checklist'</span>,
+    subtitle: <span class="tk-str">'Escolha a sala'</span>,
+    equipLabel: <span class="tk-str">'Balança'</span>,
+    data: tree,                                   <span class="tk-comment">// a árvore direto, sem converter</span>
+    onConfirm: <span class="tk-keyword">function</span> (d) {
+      d.productionLine.label;                     <span class="tk-comment">// "MD1"</span>
+      d.workcenter.label;                         <span class="tk-comment">// "MD1_SALA1"  (= d.title)</span>
+      d.equipamento &amp;&amp; d.equipamento.data.ResourceName;   <span class="tk-comment">// balança escolhida (ou null)</span>
+    }
+  });
+<span class="tk-tag">&lt;/script&gt;</span></pre>
+        <ul class="gd-lead" style="padding-left:18px;margin-top:0">
+          <li><strong>Card a partir do nó:</strong> <code>label</code> = título; <code>icon</code> <code>linha</code>/<code>sala</code>/<code>balanca</code> vira 🏭/🏬/⚖️; subtítulo = nº de filhos; status = <code>data.Status</code> (<code>STOPPED</code> = "Parado", na cor do <code>dot</code>).</li>
+          <li><strong>Campos do formato normal no nó vencem:</strong> <code>title</code>, <code>subtitle</code>, <code>status</code>, <code>statusColor</code>, <code>disabled</code> e <code>selected</code> funcionam igual. <code>selected: true</code> num workcenter abre a linha dele já com ele selecionado.</li>
+        </ul>
+
         <h2 class="gd-h2">API</h2>
 
         <h3 class="gd-h3">Atributos / propriedades</h3>
@@ -13847,7 +13923,7 @@ g.data = [
           <tbody>
             <tr><td class="col-name">title</td><td class="col-type">string</td><td class="col-desc">Rótulo pequeno (eyebrow) no topo do popup.</td></tr>
             <tr><td class="col-name">subtitle</td><td class="col-type">string</td><td class="col-desc">Título principal (abaixo do <code>title</code>).</td></tr>
-            <tr><td class="col-name">data</td><td class="col-type">array</td><td class="col-desc">Cards da escolha (em JS use <code>.data</code>). Os campos de cada card (<code>data[]</code>) estão listados abaixo, na mesma tabela.</td></tr>
+            <tr><td class="col-name">data</td><td class="col-type">array</td><td class="col-desc">Cards da escolha (em JS use <code>.data</code>). Os campos de cada card (<code>data[]</code>) estão listados abaixo, na mesma tabela. <strong>Ou</strong> o <code>Tree</code> da <code>GRD_API_GetOrganizationalTree</code> (navegação Linha → Workcenter; ver seção acima).</td></tr>
             <tr><td class="col-name">confirm-text</td><td class="col-type">string</td><td class="col-desc">Texto do botão confirmar (default "Confirmar").</td></tr>
             <tr><td class="col-name">equip-label</td><td class="col-type">string</td><td class="col-desc">Rótulo do dropdown de equipamentos (default "Equipamentos").</td></tr>
             <tr><td class="col-name">close-on-backdrop</td><td class="col-type">boolean</td><td class="col-desc"><code>"true"</code> fecha ao clicar fora. Default <strong>não fecha</strong>. Em JS: <code>.closeOnBackdrop</code>.</td></tr>
@@ -13873,7 +13949,7 @@ g.data = [
             <tr><th style="width:150px">Evento</th><th style="width:260px">detail</th><th>Descrição</th></tr>
           </thead>
           <tbody>
-            <tr><td class="col-name">confirm</td><td class="col-type">{ index, id, icon, title, subtitle, status, metadata, equipamentos, equipamento }</td><td class="col-desc">Clique em Confirmar. <code>equipamento</code> = o <code>{ id, descricao }</code> escolhido no dropdown, ou <strong><code>null</code></strong> quando o card não tem equipamentos. Cancelar/✕/fora apenas fecham.</td></tr>
+            <tr><td class="col-name">confirm</td><td class="col-type">{ index, id, icon, title, subtitle, status, metadata, equipamentos, equipamento }</td><td class="col-desc">Clique em Confirmar. <code>equipamento</code> = o <code>{ id, descricao }</code> escolhido no dropdown, ou <strong><code>null</code></strong> quando o card não tem equipamentos. Cancelar/✕/fora apenas fecham. <strong>Com a árvore:</strong> + <code>productionLine</code>, <code>workcenter</code> (<code>{ id, label, data }</code>) e <code>node</code>; <code>equipamento</code> = <code>{ id, descricao, data, node }</code>.</td></tr>
           </tbody>
         </table>
 

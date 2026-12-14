@@ -33,6 +33,19 @@
                                        aparece um dropdown listando SÓ eles
                                        (o próprio card não entra na lista).
                                        Cada equipamento: { id, descricao }
+                    ── OU a árvore da API GRD_API_GetOrganizationalTree (resposta.Tree):
+                      [ { id, label, icon, dot, data, children: [ ...workcenters ] } ]
+                    Detectado automaticamente (nós com "children" / data.EquipmentTypeName).
+                    Navegação em 2 níveis, com o mesmo funcionamento:
+                      1) cards das PRODUCTION LINES (raízes) — clicar abre os workcenters;
+                      2) cards dos WORKCENTERS da linha — clicar seleciona; a própria
+                         linha (‹ ícone + nome, no topo) é o botão de voltar;
+                         os EQUIPAMENTOS (todos os filhos do workcenter) vão no dropdown.
+                    Mapeamento do nó -> card: label = título; icon "linha"/"sala"/"balanca"
+                    vira emoji (ou use um emoji direto); subtitle = nº de filhos; status =
+                    data.Status (STOPPED = "Parado"), cor = dot. Campos do formato antigo
+                    (title, subtitle, status, statusColor, disabled, selected) no nó têm
+                    prioridade. selected:true num workcenter abre a linha dele já selecionado.
      confirm-text - texto do botão confirmar (default "Confirmar")
      equip-label  - rótulo do dropdown (default "Equipamentos")
      open         - "false" inicia oculto
@@ -46,6 +59,11 @@
                     equipamento       // { id, descricao } escolhido no dropdown,
                                       //   ou null (card sem equipamentos)
                   }
+              No modo árvore o detail traz também:
+                    productionLine,   // { id, label, data } da linha escolhida
+                    workcenter,       // { id, label, data } do workcenter (= card)
+                    node              // nó original do workcenter
+              e equipamento = { id, descricao, data, node } (descricao = label).
    (Cancelar, o X e — se habilitado — o clique fora apenas fecham, sem evento.)
 
    ── API estática
@@ -86,6 +104,10 @@ if (!customElements.get('granado-box-popup')) {
   const FONT = "'Poppins',sans-serif";
   const MONO = "'Arial',Helvetica,sans-serif";
   const SCROLL_THUMB = 'rgba(191,177,114,.55)';   // polegar do scroll (ouro discreto)
+  // Modo árvore (GRD_API_GetOrganizationalTree): nomes de ícone do granado-tree -> emoji.
+  const TREE_ICONS = { linha: '🏭', sala: '🏬', balanca: '⚖️' };
+  const TREE_STATUS = { STOPPED: 'Parado', RUNNING: 'Em operação' };
+  const STOPPED_COLOR = '#8C1A1A';
 
   class GranadoBoxPopup extends HTMLElement {
     static get observedAttributes() { return ['title', 'subtitle', 'data', 'confirm-text', 'equip-label', 'close-on-backdrop', 'mobile-breakpoint', 'open']; }
@@ -121,7 +143,7 @@ if (!customElements.get('granado-box-popup')) {
     }
     disconnectedCallback() { this._teardownMedia(); }
     attributeChangedCallback(name) {
-      if (name === 'data') this._dataArr = null;
+      if (name === 'data') { this._dataArr = null; this._resetNav(); }
       if (name === 'open') this.style.display = (this.getAttribute('open') === 'false') ? 'none' : '';
       if (name === 'mobile-breakpoint' && this.isConnected) this._setupMedia();
       if (this.isConnected) this._render();
@@ -137,7 +159,7 @@ if (!customElements.get('granado-box-popup')) {
     set data(v) {
       if (typeof v === 'string') { this.setAttribute('data', v); this._dataArr = null; }
       else { this._dataArr = Array.isArray(v) ? v : []; }
-      this._selIdx = null;
+      this._resetNav();
       if (this.isConnected) this._render();
     }
 
@@ -146,7 +168,7 @@ if (!customElements.get('granado-box-popup')) {
     get onConfirm() { return this._onConfirmFn || null; }
     set onConfirm(fn) { this._onConfirmFn = (typeof fn === 'function') ? fn : null; }
 
-    open() { this.removeAttribute('open'); this.style.display = ''; this._selIdx = null; if (this.isConnected) this._render(); }
+    open() { this.removeAttribute('open'); this.style.display = ''; this._resetNav(); if (this.isConnected) this._render(); }
     close() { this.style.display = 'none'; if (this._autoRemove) this.remove(); }
 
     // ------------------------------------------------------------
@@ -164,6 +186,64 @@ if (!customElements.get('granado-box-popup')) {
       return Array.isArray(e) ? e : [];
     }
     _equipDesc(e) { return (e && (e.descricao || e.desc || e['descrição'])) || (e && e.id) || ''; }
+
+    // ── Modo árvore (GRD_API_GetOrganizationalTree) ──
+    // _plIdx = linha de produção aberta (null = mostrando as linhas).
+    _resetNav() { this._selIdx = null; this._plIdx = null; this._treeInit = false; }
+    _isTree(items) {
+      return items.some((n) => n && (Array.isArray(n.children) || (n.data && n.data.EquipmentTypeName)));
+    }
+    _kids(n) { return (n && Array.isArray(n.children)) ? n.children : []; }
+    _nodeIcon(n) {
+      if (!this._has(n.icon)) return '';
+      return TREE_ICONS[String(n.icon).toLowerCase()] || n.icon;
+    }
+    // Nó da árvore -> item no formato de card. Campos do formato antigo no nó vencem.
+    _nodeCard(n, palavras) {
+      const kids = this._kids(n);
+      const st = String((n.data && n.data.Status) || '').toUpperCase();
+      return {
+        id: n.id,
+        icon: this._nodeIcon(n),
+        title: this._has(n.title) ? n.title : (this._has(n.label) ? n.label : n.id),
+        subtitle: this._has(n.subtitle) ? n.subtitle : kids.length + ' ' + (kids.length === 1 ? palavras[0] : palavras[1]),
+        status: this._has(n.status) ? n.status : (st ? (TREE_STATUS[st] || st) : ''),
+        statusColor: this._has(n.statusColor) ? n.statusColor : (n.dot || (st === 'STOPPED' ? STOPPED_COLOR : '')),
+        disabled: n.disabled,
+        selected: n.selected,
+        metadata: n.data,
+        _node: n
+      };
+    }
+    // Pré-seleção da árvore: abre a linha do 1º workcenter com selected:true
+    // (ou a 1ª linha com selected:true). Roda uma vez por data/open.
+    _treeDefaultPl(raw) {
+      for (let i = 0; i < raw.length; i++) {
+        if (this._kids(raw[i]).some((w) => w && this._bool(w.selected) && !this._bool(w.disabled))) return i;
+      }
+      for (let i = 0; i < raw.length; i++) {
+        if (raw[i] && this._bool(raw[i].selected) && !this._bool(raw[i].disabled)) return i;
+      }
+      return null;
+    }
+    // O que está na tela agora: { tree, level: 'pl' | 'wc', pl, items } (items já no formato de card).
+    _view() {
+      const raw = this.data || [];
+      if (!this._isTree(raw)) return { tree: false, items: raw };
+      if (!this._treeInit) { this._treeInit = true; this._plIdx = this._treeDefaultPl(raw); }
+      const pl = this._plIdx != null ? raw[this._plIdx] : null;
+      if (!pl) {
+        this._plIdx = null;
+        return { tree: true, level: 'pl', items: raw.map((n) => this._nodeCard(n || {}, ['workcenter', 'workcenters'])) };
+      }
+      const items = this._kids(pl).map((n) => {
+        const card = this._nodeCard(n || {}, ['equipamento', 'equipamentos']);
+        // Equipamentos = todos os filhos do workcenter.
+        card.equipamentos = this._kids(n).map((k) => ({ id: k.id, descricao: this._has(k.label) ? k.label : k.id, data: k.data, node: k }));
+        return card;
+      });
+      return { tree: true, level: 'wc', pl, items };
+    }
 
     // Layout responsivo: WEB = grid de cards · MOBILE = faixa de quadradinhos com scroll horizontal.
     _isMobile() {
@@ -195,12 +275,36 @@ if (!customElements.get('granado-box-popup')) {
       const subtitle = this.getAttribute('subtitle') || '';
       const confirmText = this.getAttribute('confirm-text') || 'Confirmar';
       const equipLabel = this.getAttribute('equip-label') || 'Equipamentos';
-      const items = this.data || [];
+      const view = this._view();
+      this._curView = view;
+      const items = view.items || [];
       const mobile = this._isMobile();
 
+      const vazio = view.level === 'wc' ? 'Nenhum workcenter nesta linha.' : 'Nenhuma opção para exibir.';
       const cards = items.length
         ? items.map((it, i) => this._card(it || {}, i, mobile)).join('')
-        : `<div style="grid-column:1/-1;border:1px dashed ${BORDER};border-radius:10px;padding:24px 16px;text-align:center;color:${TEXT3};font:12px/1.5 ${FONT}">Nenhuma opção para exibir.</div>`;
+        : `<div style="grid-column:1/-1;border:1px dashed ${BORDER};border-radius:10px;padding:24px 16px;text-align:center;color:${TEXT3};font:12px/1.5 ${FONT}">${vazio}</div>`;
+
+      // Modo árvore: linha de navegação acima dos cards.
+      let nav = '';
+      if (view.tree) {
+        const navLbl = `font:900 9px/1.4 ${FONT};letter-spacing:.1em;text-transform:uppercase;color:${TEXT3}`;
+        if (view.level === 'pl') {
+          nav = `<div style="${navLbl};margin-bottom:8px">Selecione a linha de produção</div>`;
+        } else {
+          const plCard = this._nodeCard(view.pl, ['', '']);
+          // A própria linha de produção (ícone + nome) é o botão de voltar.
+          nav =
+            `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap">` +
+              `<button type="button" data-role="back" title="Voltar para as linhas de produção" aria-label="Voltar para as linhas de produção" style="display:inline-flex !important;align-items:center;gap:6px;font:800 13px/1.3 ${FONT} !important;letter-spacing:normal !important;box-sizing:border-box !important;height:auto !important;min-height:0 !important;padding:${mobile ? '8px 12px' : '5px 10px'} !important;border:1px solid ${BORDER};border-radius:6px;background:#fff;color:${VERDE_ESC};cursor:pointer">` +
+                `<span style="font-size:15px;line-height:1;color:${OURO}">‹</span>` +
+                (plCard.icon ? `<span style="font-size:16px;line-height:1">${this._esc(plCard.icon)}</span>` : '') +
+                `<span>${this._esc(plCard.title)}</span>` +
+              `</button>` +
+              `<span style="${navLbl}">· Selecione o workcenter</span>` +
+            `</div>`;
+        }
+      }
 
       // WEB: grid que quebra em linhas · MOBILE: faixa horizontal com scroll (quadradinhos pequenos).
       const gridStyle = mobile
@@ -222,6 +326,7 @@ if (!customElements.get('granado-box-popup')) {
               `<button type="button" data-role="x" title="Cancelar" style="height:auto !important;min-height:0 !important;background:none;border:1px solid ${BORDER};border-radius:6px;padding:5px 10px;cursor:pointer;font-size:13px;color:${TEXT2};line-height:1;flex-shrink:0">✕</button>` +
             `</div>` +
             // Cards — grid no web · faixa com scroll horizontal no mobile
+            nav +
             `<div data-role="grid" style="${gridStyle}">${cards}</div>` +
             // Dropdown de equipamentos (aparece ao selecionar um card com equipamentos)
             `<div data-role="equip-wrap" style="display:none;margin-top:16px">` +
@@ -237,6 +342,8 @@ if (!customElements.get('granado-box-popup')) {
         `</div>`;
 
       this._bind();
+      // Árvore, nível das linhas: clicar navega — não há seleção nem Confirmar.
+      if (view.tree && view.level === 'pl') return;
       // Seleção: se ainda não houve escolha, pré-seleciona o 1º item com
       // selected:true (ignorando os disabled). Caso já haja seleção, re-aplica.
       if (this._selIdx == null) {
@@ -289,7 +396,7 @@ if (!customElements.get('granado-box-popup')) {
     }
 
     _selectCard(idx) {
-      const items = this.data || [];
+      const items = (this._curView && this._curView.items) || [];
       // Card desabilitado não pode ser selecionado.
       if (this._bool((items[idx] || {}).disabled)) return;
       this._selIdx = idx;
@@ -332,15 +439,32 @@ if (!customElements.get('granado-box-popup')) {
       if (overlay && box) overlay.addEventListener('mousedown', function (e) { if (e.target === overlay && self.closeOnBackdrop) self.close(); });
 
       this.querySelectorAll('[data-role="box-card"]').forEach(function (el) {
-        el.addEventListener('click', function () { self._selectCard(parseInt(el.getAttribute('data-idx'), 10) || 0); });
+        el.addEventListener('click', function () { self._onCardClick(parseInt(el.getAttribute('data-idx'), 10) || 0); });
       });
+      const back = this.querySelector('[data-role="back"]');
+      if (back) back.addEventListener('click', function () { self._plIdx = null; self._selIdx = null; self._render(); });
 
       if (confirm) confirm.addEventListener('click', function (ev) { self._confirm(ev); });
     }
 
+    // Árvore no nível das linhas: abre os workcenters da linha. Senão: seleciona o card.
+    _onCardClick(idx) {
+      const v = this._curView || {};
+      if (v.tree && v.level === 'pl') {
+        if (this._bool(((v.items || [])[idx] || {}).disabled)) return;
+        this._plIdx = idx;
+        this._selIdx = null;
+        this._render();
+        return;
+      }
+      this._selectCard(idx);
+    }
+
     _confirm(ev) {
       if (this._selIdx == null) return;
-      const items = this.data || [];
+      const v = this._curView || {};
+      if (v.tree && v.level === 'pl') return;
+      const items = v.items || [];
       const item = items[this._selIdx] || {};
       const equips = this._equipsOf(item);
 
@@ -364,6 +488,14 @@ if (!customElements.get('granado-box-popup')) {
         equipamentos: item.equipamentos,
         equipamento: equipamento
       };
+      // Modo árvore: linha e workcenter escolhidos, com os dados crus da API.
+      if (v.tree) {
+        const pl = v.pl || {};
+        const wc = item._node || {};
+        detail.productionLine = { id: pl.id, label: pl.label, data: pl.data };
+        detail.workcenter = { id: wc.id, label: wc.label, data: wc.data };
+        detail.node = wc;
+      }
 
       this.dispatchEvent(new CustomEvent('confirm', { bubbles: true, composed: true, detail: detail }));
       if (typeof this._onConfirmFn === 'function') this._onConfirmFn(detail, ev);
