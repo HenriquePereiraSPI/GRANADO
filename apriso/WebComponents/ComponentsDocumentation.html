@@ -13844,13 +13844,16 @@ g.data = [
           (detectado automaticamente). O popup começa pelas <strong>Production Lines</strong>; ao clicar numa
           linha, abre os <strong>Workcenters</strong> dela — para voltar, clique na <strong>própria linha</strong> (‹ 🏭 MD1) no topo. Ao escolher o
           workcenter, os <strong>equipamentos</strong> — todos os filhos dele — aparecem no dropdown, como no
-          formato normal. No confirm, além dos campos de sempre, vêm <code>productionLine</code>,
-          <code>workcenter</code> e <code>node</code>, e o <code>equipamento</code> traz o <code>data</code> da API
-          (ex.: <code>equipamento.data.ResourceName</code>).
+          formato normal. No confirm, o <code>detail</code> vem <strong>sempre</strong> com os 3 níveis:
+          <code>ProductionLine</code>, <code>Workcenter</code> e <code>Equipment</code> — cada um
+          <code>{ id, label, icon, data, metadata }</code>, com o <code>data</code> cru da API
+          (ex.: <code>Equipment.data.ResourceName</code>). <code>Equipment</code> = <code>null</code> quando o
+          workcenter não tem equipamentos.
         </p>
         <div class="gd-demo" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
           <button class="gd-codebtn" type="button" aria-label="Ver código" title="Ver código" onclick="gdOpenSnip(this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></button>
           <button type="button" onclick="docBoxArvore()" style="font:700 13px/1.4 'Poppins',system-ui,Arial,sans-serif;padding:9px 16px;border:1px solid #9A7520;border-radius:7px;background:#9A7520;color:#fff;cursor:pointer">🏭 Linha → Workcenter → Equipamento</button>
+          <button type="button" onclick="docBoxArvoreMeta()" style="font:700 13px/1.4 'Poppins',system-ui,Arial,sans-serif;padding:9px 16px;border:1px solid #1F7A3D;border-radius:7px;background:#1F7A3D;color:#fff;cursor:pointer">🏷️ Com metadata customizado</button>
           <span id="doc-box-tree-status" style="font-size:12px;color:#8A9E8E"></span>
         </div>
         <script>
@@ -13868,13 +13871,38 @@ g.data = [
               ]),
               docBoxNo('100000116', 'MD1_SALA2', 'sala', 'Workcenter', 'STOPPED', 'MD1', [
                 docBoxNo('100000085', 'S3_TOLEDO 2098', 'balanca', 'Scale', 'STOPPED', 'MD1_SALA2')
-              ])
+              ]),
+              docBoxNo('100000117', 'MD1_SALA3', 'sala', 'Workcenter', 'RUNNING', 'MD1', [
+                docBoxNo('100000086', 'S4_TOLEDO 3400/9', 'balanca', 'Scale', 'RUNNING', 'MD1_SALA3'),
+                docBoxNo('100000087', 'S5_TOLEDO 3400/9', 'balanca', 'Scale', 'RUNNING', 'MD1_SALA3'),
+                docBoxNo('100000088', 'S6_TOLEDO 2098', 'balanca', 'Scale', 'RUNNING', 'MD1_SALA3')
+              ]),
+              docBoxNo('100000118', 'MD1_SALA4', 'sala', 'Workcenter', 'RUNNING', 'MD1', [
+                docBoxNo('100000089', 'S7_TOLEDO 2098', 'balanca', 'Scale', 'RUNNING', 'MD1_SALA4')
+              ]),
+              docBoxNo('100000119', 'MD1_SALA_BOX', 'sala', 'Workcenter', 'RUNNING', 'MD1', [])
             ]),
             docBoxNo('100000121', 'MD2', 'linha', 'Production Line', 'RUNNING', '', [
               docBoxNo('100000096', 'MD2_SALA1', 'sala', 'Workcenter', 'RUNNING', 'MD2', [
                 docBoxNo('100000090', 'S1_FILIZOLA', 'balanca', 'Scale', 'RUNNING', 'MD2_SALA1'),
                 docBoxNo('100000091', 'S2_FILIZOLA', 'balanca', 'Scale', 'RUNNING', 'MD2_SALA1'),
                 docBoxNo('100000092', 'S3_FILIZOLA', 'balanca', 'Scale', 'RUNNING', 'MD2_SALA1')
+              ]),
+              docBoxNo('100000097', 'MD2_SALA2', 'sala', 'Workcenter', 'RUNNING', 'MD2', [
+                docBoxNo('100000093', 'S4_FILIZOLA', 'balanca', 'Scale', 'RUNNING', 'MD2_SALA2'),
+                docBoxNo('100000094', 'S5_FILIZOLA', 'balanca', 'Scale', 'RUNNING', 'MD2_SALA2')
+              ]),
+              docBoxNo('100000098', 'MD2_SALA3', 'sala', 'Workcenter', 'STOPPED', 'MD2', [
+                docBoxNo('100000095', 'S6_FILIZOLA', 'balanca', 'Scale', 'STOPPED', 'MD2_SALA3')
+              ])
+            ]),
+            docBoxNo('100000122', 'MD3', 'linha', 'Production Line', 'RUNNING', '', [
+              docBoxNo('100000130', 'MD3_SALA1', 'sala', 'Workcenter', 'RUNNING', 'MD3', [
+                docBoxNo('100000131', 'S1_MARTE', 'balanca', 'Scale', 'RUNNING', 'MD3_SALA1'),
+                docBoxNo('100000132', 'S2_MARTE', 'balanca', 'Scale', 'RUNNING', 'MD3_SALA1')
+              ]),
+              docBoxNo('100000133', 'MD3_SALA2', 'sala', 'Workcenter', 'RUNNING', 'MD3', [
+                docBoxNo('100000134', 'S3_MARTE', 'balanca', 'Scale', 'RUNNING', 'MD3_SALA2')
               ])
             ])
           ];
@@ -13885,9 +13913,46 @@ g.data = [
               equipLabel: 'Balança',
               data: DOC_BOX_TREE,
               onConfirm: function (d) {
+                console.log('[granado-box-popup] confirm:', d);
                 var s = document.getElementById('doc-box-tree-status');
-                if (s) s.textContent = '✅ ' + d.productionLine.label + ' › ' + d.workcenter.label +
-                  (d.equipamento ? ' › ' + d.equipamento.descricao + ' (ResourceName ' + d.equipamento.data.ResourceName + ')' : ' (sem equipamento)');
+                if (s) s.textContent = '✅ ' + d.ProductionLine.label + ' › ' + d.Workcenter.label +
+                  (d.Equipment ? ' › ' + d.Equipment.label + ' (ResourceName ' + d.Equipment.data.ResourceName + ')' : ' (sem equipamento)');
+              }
+            });
+          }
+          // Mesma árvore, com "metadata" customizado em cada nível (volta no confirm).
+          function docBoxArvoreMeta() {
+            var tree = JSON.parse(JSON.stringify(DOC_BOX_TREE));
+            tree.forEach(function (linha) {
+              if (linha.data.EquipmentTypeName === 'Production Line') {
+                linha.metadata = { tipo: 'LINHA', turno: 'A' };
+              }
+
+              linha.children.forEach(function (sala) {
+                if (sala.data.EquipmentTypeName === 'Workcenter') {
+                  sala.metadata = { tipo: 'SALA', checklist: 'CHK-BAL-DIARIO' };
+                }
+
+                sala.children.forEach(function (equip) {
+                  if (equip.data.EquipmentTypeName === 'Scale') {
+                    equip.metadata = { tipo: 'BALANCA', capacidadeKg: 30 };
+                  } else {
+                    equip.metadata = { tipo: 'OUTRO' };
+                  }
+                });
+              });
+            });
+            GranadoBoxPopup.show({
+              title: '🧪 Registro de Checklist',
+              subtitle: 'Escolha a sala (com metadata)',
+              equipLabel: 'Balança',
+              data: tree,
+              onConfirm: function (d) {
+                console.log('[granado-box-popup] confirm (metadata):', d);
+                var s = document.getElementById('doc-box-tree-status');
+                if (s) s.textContent = '🏷️ PL ' + JSON.stringify(d.ProductionLine.metadata) +
+                  ' · WC ' + JSON.stringify(d.Workcenter.metadata) +
+                  ' · EQ ' + (d.Equipment ? JSON.stringify(d.Equipment.metadata) : 'null');
               }
             });
           }
@@ -13902,15 +13967,51 @@ g.data = [
     equipLabel: <span class="tk-str">'Balança'</span>,
     data: tree,                                   <span class="tk-comment">// a árvore direto, sem converter</span>
     onConfirm: <span class="tk-keyword">function</span> (d) {
-      d.productionLine.label;                     <span class="tk-comment">// "MD1"</span>
-      d.workcenter.label;                         <span class="tk-comment">// "MD1_SALA1"  (= d.title)</span>
-      d.equipamento &amp;&amp; d.equipamento.data.ResourceName;   <span class="tk-comment">// balança escolhida (ou null)</span>
+      console.<span class="tk-attr">log</span>(<span class="tk-str">'[granado-box-popup] confirm:'</span>, d);   <span class="tk-comment">// detail completo</span>
+      <span class="tk-comment">// d = { ProductionLine, Workcenter, Equipment }</span>
+      <span class="tk-comment">// cada um = { id, label, icon, data, metadata }  (metadata = null se não veio no nó)</span>
+      d.ProductionLine.label;                     <span class="tk-comment">// "MD1"</span>
+      d.Workcenter.label;                         <span class="tk-comment">// "MD1_SALA1"</span>
+      d.Workcenter.data.ResourceID;               <span class="tk-comment">// 100000115</span>
+      d.Equipment &amp;&amp; d.Equipment.data.ResourceName;   <span class="tk-comment">// balança escolhida (Equipment = null se o WC não tiver)</span>
+    }
+  });
+
+  <span class="tk-comment">// ── Com metadata customizado: basta colocar "metadata" no nó</span>
+  tree.<span class="tk-attr">forEach</span>(<span class="tk-keyword">function</span> (linha) {
+    <span class="tk-keyword">if</span> (linha.data.EquipmentTypeName === <span class="tk-str">'Production Line'</span>) {
+      linha.metadata = { tipo: <span class="tk-str">'LINHA'</span>, turno: <span class="tk-str">'A'</span> };
+    }
+
+    linha.children.<span class="tk-attr">forEach</span>(<span class="tk-keyword">function</span> (sala) {
+      <span class="tk-keyword">if</span> (sala.data.EquipmentTypeName === <span class="tk-str">'Workcenter'</span>) {
+        sala.metadata = { tipo: <span class="tk-str">'SALA'</span>, checklist: <span class="tk-str">'CHK-BAL-DIARIO'</span> };
+      }
+
+      sala.children.<span class="tk-attr">forEach</span>(<span class="tk-keyword">function</span> (equip) {
+        <span class="tk-keyword">if</span> (equip.data.EquipmentTypeName === <span class="tk-str">'Scale'</span>) {
+          equip.metadata = { tipo: <span class="tk-str">'BALANCA'</span>, capacidadeKg: <span class="tk-num">30</span> };
+        } <span class="tk-keyword">else</span> {
+          equip.metadata = { tipo: <span class="tk-str">'OUTRO'</span> };
+        }
+      });
+    });
+  });
+
+  GranadoBoxPopup.<span class="tk-attr">show</span>({
+    title: <span class="tk-str">'🧪 Registro de Checklist'</span>,
+    equipLabel: <span class="tk-str">'Balança'</span>,
+    data: tree,
+    onConfirm: <span class="tk-keyword">function</span> (d) {
+      d.ProductionLine.metadata;   <span class="tk-comment">// { tipo: "LINHA", turno: "A" }</span>
+      d.Workcenter.metadata;       <span class="tk-comment">// { tipo: "SALA", checklist: "CHK-BAL-DIARIO" }</span>
+      d.Equipment &amp;&amp; d.Equipment.metadata;   <span class="tk-comment">// { tipo: "BALANCA", capacidadeKg: 30 }</span>
     }
   });
 <span class="tk-tag">&lt;/script&gt;</span></pre>
         <ul class="gd-lead" style="padding-left:18px;margin-top:0">
-          <li><strong>Card a partir do nó:</strong> <code>label</code> = título; <code>icon</code> <code>linha</code>/<code>sala</code>/<code>balanca</code> vira 🏭/🏬/⚖️; subtítulo = nº de filhos; status = <code>data.Status</code> (<code>STOPPED</code> = "Parado", na cor do <code>dot</code>).</li>
-          <li><strong>Campos do formato normal no nó vencem:</strong> <code>title</code>, <code>subtitle</code>, <code>status</code>, <code>statusColor</code>, <code>disabled</code> e <code>selected</code> funcionam igual. <code>selected: true</code> num workcenter abre a linha dele já com ele selecionado.</li>
+          <li><strong>Card a partir do nó:</strong> <code>label</code> = título; <code>icon</code> <code>linha</code>/<code>sala</code>/<code>balanca</code> vira 🏭/🏬/⚖️; subtítulo = nº de filhos; status = <code>data.Status</code> (<code>STOPPED</code> = "Parado", na cor do <code>dot</code>) — <strong>só nos workcenters</strong>; as Production Lines não exibem status.</li>
+          <li><strong>Campos do formato normal no nó vencem:</strong> <code>title</code>, <code>subtitle</code>, <code>status</code>, <code>statusColor</code>, <code>metadata</code>, <code>disabled</code> e <code>selected</code> funcionam igual. O <code>metadata</code> de cada nível só vem preenchido se estiver no nó do input; caso contrário, <code>null</code>. <code>selected: true</code> num workcenter abre a linha dele já com ele selecionado.</li>
         </ul>
 
         <h2 class="gd-h2">API</h2>
@@ -13949,7 +14050,7 @@ g.data = [
             <tr><th style="width:150px">Evento</th><th style="width:260px">detail</th><th>Descrição</th></tr>
           </thead>
           <tbody>
-            <tr><td class="col-name">confirm</td><td class="col-type">{ index, id, icon, title, subtitle, status, metadata, equipamentos, equipamento }</td><td class="col-desc">Clique em Confirmar. <code>equipamento</code> = o <code>{ id, descricao }</code> escolhido no dropdown, ou <strong><code>null</code></strong> quando o card não tem equipamentos. Cancelar/✕/fora apenas fecham. <strong>Com a árvore:</strong> + <code>productionLine</code>, <code>workcenter</code> (<code>{ id, label, data }</code>) e <code>node</code>; <code>equipamento</code> = <code>{ id, descricao, data, node }</code>.</td></tr>
+            <tr><td class="col-name">confirm</td><td class="col-type">{ index, id, icon, title, subtitle, status, metadata, equipamentos, equipamento }</td><td class="col-desc">Clique em Confirmar. <code>equipamento</code> = o <code>{ id, descricao }</code> escolhido no dropdown, ou <strong><code>null</code></strong> quando o card não tem equipamentos. Cancelar/✕/fora apenas fecham. <strong>Com a árvore:</strong> o <code>detail</code> é só <code>{ ProductionLine, Workcenter, Equipment }</code>, cada um <code>{ id, label, icon, data, metadata }</code> (<code>metadata</code> = <code>null</code> se não veio no nó); <code>Equipment</code> = <code>null</code> se o workcenter não tiver equipamentos.</td></tr>
           </tbody>
         </table>
 

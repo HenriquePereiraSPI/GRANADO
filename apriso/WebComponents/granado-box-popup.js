@@ -43,7 +43,8 @@
                          os EQUIPAMENTOS (todos os filhos do workcenter) vão no dropdown.
                     Mapeamento do nó -> card: label = título; icon "linha"/"sala"/"balanca"
                     vira emoji (ou use um emoji direto); subtitle = nº de filhos; status =
-                    data.Status (STOPPED = "Parado"), cor = dot. Campos do formato antigo
+                    data.Status (STOPPED = "Parado"), cor = dot — só nos WORKCENTERS
+                    (as Production Lines não exibem status). Campos do formato antigo
                     (title, subtitle, status, statusColor, disabled, selected) no nó têm
                     prioridade. selected:true num workcenter abre a linha dele já selecionado.
      confirm-text - texto do botão confirmar (default "Confirmar")
@@ -59,11 +60,14 @@
                     equipamento       // { id, descricao } escolhido no dropdown,
                                       //   ou null (card sem equipamentos)
                   }
-              No modo árvore o detail traz também:
-                    productionLine,   // { id, label, data } da linha escolhida
-                    workcenter,       // { id, label, data } do workcenter (= card)
-                    node              // nó original do workcenter
-              e equipamento = { id, descricao, data, node } (descricao = label).
+              No modo árvore o detail é SÓ:
+                  {
+                    ProductionLine,   // linha escolhida
+                    Workcenter,       // workcenter escolhido (= card)
+                    Equipment         // equipamento do dropdown, ou null (WC sem equipamentos)
+                  }
+                cada um = { id, label, icon, data, metadata } — data = dados crus da API;
+                metadata = o do nó no input, ou null se não veio.
    (Cancelar, o X e — se habilitado — o clique fora apenas fecham, sem evento.)
 
    ── API estática
@@ -199,19 +203,21 @@ if (!customElements.get('granado-box-popup')) {
       return TREE_ICONS[String(n.icon).toLowerCase()] || n.icon;
     }
     // Nó da árvore -> item no formato de card. Campos do formato antigo no nó vencem.
-    _nodeCard(n, palavras) {
+    // semStatus: não gera o badge a partir de data.Status (nível das Production Lines);
+    // um "status" informado explicitamente no nó continua valendo.
+    _nodeCard(n, palavras, semStatus) {
       const kids = this._kids(n);
-      const st = String((n.data && n.data.Status) || '').toUpperCase();
+      const st = semStatus ? '' : String((n.data && n.data.Status) || '').toUpperCase();
       return {
         id: n.id,
         icon: this._nodeIcon(n),
         title: this._has(n.title) ? n.title : (this._has(n.label) ? n.label : n.id),
         subtitle: this._has(n.subtitle) ? n.subtitle : kids.length + ' ' + (kids.length === 1 ? palavras[0] : palavras[1]),
         status: this._has(n.status) ? n.status : (st ? (TREE_STATUS[st] || st) : ''),
-        statusColor: this._has(n.statusColor) ? n.statusColor : (n.dot || (st === 'STOPPED' ? STOPPED_COLOR : '')),
+        statusColor: this._has(n.statusColor) ? n.statusColor : ((semStatus ? '' : n.dot) || (st === 'STOPPED' ? STOPPED_COLOR : '')),
         disabled: n.disabled,
         selected: n.selected,
-        metadata: n.data,
+        metadata: n.metadata,
         _node: n
       };
     }
@@ -234,7 +240,7 @@ if (!customElements.get('granado-box-popup')) {
       const pl = this._plIdx != null ? raw[this._plIdx] : null;
       if (!pl) {
         this._plIdx = null;
-        return { tree: true, level: 'pl', items: raw.map((n) => this._nodeCard(n || {}, ['workcenter', 'workcenters'])) };
+        return { tree: true, level: 'pl', items: raw.map((n) => this._nodeCard(n || {}, ['workcenter', 'workcenters'], true)) };
       }
       const items = this._kids(pl).map((n) => {
         const card = this._nodeCard(n || {}, ['equipamento', 'equipamentos']);
@@ -477,6 +483,17 @@ if (!customElements.get('granado-box-popup')) {
         for (let i = 0; i < equips.length; i++) { if (String(equips[i].id) === String(val)) { equipamento = equips[i]; break; } }
       }
 
+      // Modo árvore: só os 3 níveis, cada um com as informações do próprio nó.
+      if (v.tree) {
+        const treeDetail = {
+          ProductionLine: this._nodeInfo(v.pl),
+          Workcenter: this._nodeInfo(item._node),
+          Equipment: equipamento ? this._nodeInfo(equipamento.node) : null
+        };
+        this._emitConfirm(treeDetail, ev);
+        return;
+      }
+
       const detail = {
         index: this._selIdx,
         id: item.id,
@@ -488,15 +505,22 @@ if (!customElements.get('granado-box-popup')) {
         equipamentos: item.equipamentos,
         equipamento: equipamento
       };
-      // Modo árvore: linha e workcenter escolhidos, com os dados crus da API.
-      if (v.tree) {
-        const pl = v.pl || {};
-        const wc = item._node || {};
-        detail.productionLine = { id: pl.id, label: pl.label, data: pl.data };
-        detail.workcenter = { id: wc.id, label: wc.label, data: wc.data };
-        detail.node = wc;
-      }
+      this._emitConfirm(detail, ev);
+    }
 
+    // Nó da árvore -> objeto do confirm. metadata só se veio no input (senão null).
+    _nodeInfo(n) {
+      if (!n) return null;
+      return {
+        id: n.id,
+        label: n.label !== undefined ? n.label : null,
+        icon: n.icon !== undefined ? n.icon : null,
+        data: n.data !== undefined ? n.data : null,
+        metadata: n.metadata !== undefined ? n.metadata : null
+      };
+    }
+
+    _emitConfirm(detail, ev) {
       this.dispatchEvent(new CustomEvent('confirm', { bubbles: true, composed: true, detail: detail }));
       if (typeof this._onConfirmFn === 'function') this._onConfirmFn(detail, ev);
       const h = this.getAttribute('onconfirm');
