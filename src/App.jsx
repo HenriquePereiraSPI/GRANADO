@@ -20,6 +20,7 @@ import ProdOrdemContexto from './components/ProdOrdemContexto.jsx';
 import FabOrdemContexto from './components/FabOrdemContexto.jsx';
 import CadastroMotivosScreen from './components/CadastroMotivosScreen.jsx';
 import CadastroProdutoScreen from './components/CadastroProdutoScreen.jsx';
+import FabConsultaGaiolasScreen from './components/FabConsultaGaiolasScreen.jsx';
 
 /** Sub-telas da Pesagem que so podem ser acessadas com ?op= setado.
  *  Sao agrupadas dentro de pes-ordens (a tela "pai"). Acesso direto
@@ -134,6 +135,9 @@ export default function App() {
 
           {/* Cadastros — Produto (lista + popup de novo produto) */}
           <Route path="/cad-produto" element={<CadastroProdutoScreen />} />
+
+          {/* Fabricacao — Consulta de Gaiolas (filtros + tabela com exclusao) */}
+          <Route path="/fab-gaiolas" element={<FabConsultaGaiolasScreen />} />
 
           {/* todas as demais telas extraidas */}
           {manifest.screens.map((id) => {

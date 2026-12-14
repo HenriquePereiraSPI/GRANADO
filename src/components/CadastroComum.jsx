@@ -86,19 +86,22 @@ export function useFecharComEsc(onCancel) {
   }, [onCancel]);
 }
 
+// Sem `onEditar`, mostra so o botao Excluir.
 export function AcoesLinha({ nome, onEditar, onExcluir }) {
   return (
     <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-      <button
-        type="button"
-        className="btn btn-ghost"
-        style={{ ...BTN_ACAO, marginRight: 6 }}
-        title="Editar"
-        aria-label={`Editar ${nome}`}
-        onClick={onEditar}
-      >
-        <svg {...SVG_ICONE}><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
-      </button>
+      {onEditar && (
+        <button
+          type="button"
+          className="btn btn-ghost"
+          style={{ ...BTN_ACAO, marginRight: 6 }}
+          title="Editar"
+          aria-label={`Editar ${nome}`}
+          onClick={onEditar}
+        >
+          <svg {...SVG_ICONE}><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" /></svg>
+        </button>
+      )}
       <button
         type="button"
         className="btn btn-cancelar-pes"
@@ -113,7 +116,8 @@ export function AcoesLinha({ nome, onEditar, onExcluir }) {
   );
 }
 
-export function ExcluirPopup({ entidade, nome, onCancel, onConfirm }) {
+// `artigo`: "o" (default) ou "a" — ex.: "Deseja excluir a gaiola ...?".
+export function ExcluirPopup({ entidade, nome, artigo = 'o', onCancel, onConfirm }) {
   useFecharComEsc(onCancel);
   const titulo = `Excluir ${entidade}`;
 
@@ -124,7 +128,7 @@ export function ExcluirPopup({ entidade, nome, onCancel, onConfirm }) {
         <div className="modal-title">{titulo}</div>
         <div className="modal-sub">Essa ação não pode ser desfeita.</div>
         <div style={{ fontSize: 13, color: 'var(--text)' }}>
-          Deseja excluir o {entidade} <strong>{nome}</strong>?
+          Deseja excluir {artigo} {entidade} <strong>{nome}</strong>?
         </div>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 20 }}>
           <button type="button" className="btn btn-md btn-ghost" autoFocus onClick={onCancel}>Cancelar</button>

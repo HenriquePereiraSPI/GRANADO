@@ -41,6 +41,7 @@ export const MODULES = [
       { id: 'fab-ordens',      label: 'Selecao de Ordens' },
       { id: 'fab-rastr',       label: '📋 Rastreabilidade' },
       { id: 'fab-saldo',       label: '🛢️ Saldo de Equipamentos' },
+      { id: 'fab-gaiolas',     label: '🔎 Consulta de Gaiolas' },
     ],
   },
   {

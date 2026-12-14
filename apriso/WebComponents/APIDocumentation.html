@@ -386,6 +386,7 @@
         <div class="gd-cat-items">
           <div class="gd-subgroup">API</div>
           <a class="gd-link" href="#GRD_API_CreateCage">GRD_API_CreateCage</a>
+          <a class="gd-link" href="#GRD_API_CancelCage">GRD_API_CancelCage</a>
           <a class="gd-link" href="#GRD_API_AppointWeight">GRD_API_AppointWeight</a>
           <a class="gd-link" href="#GRD_API_CancelWeight">GRD_API_CancelWeight</a>
           <a class="gd-link" href="#GRD_API_MoveMPCage">GRD_API_MoveMPCage</a>
@@ -2006,6 +2007,99 @@ poppins-700.woff2
             criadas — a lista <code>Gaiolas</code> terá esse tamanho.</li>
           <li><strong>Vínculo:</strong> as gaiolas já nascem associadas à <code>OrderNumber</code>
             informada.</li>
+        </ul>
+      </section>
+
+      <!-- ============================================================
+           GRD_API_CancelCage
+           ============================================================ -->
+      <section id="GRD_API_CancelCage">
+        <h1 class="gd-h1" style="margin-top:24px"><code>GRD_API_CancelCage</code></h1>
+        <p class="gd-lead">
+          Cancela uma <strong>gaiola</strong> da pesagem a partir do número da etiqueta da gaiola
+          (<code>LabelNoCage</code>).
+        </p>
+
+        <h2 class="gd-h2">Chamada</h2>
+        <div class="gd-endpoint">
+          <span class="gd-method">API</span>
+          <span class="gd-path">GRD_API_CancelCage</span>
+        </div>
+        <p class="gd-lead">
+          Operação de servidor invocada com um corpo JSON. Retorna o envelope padrão
+          (<code>Success</code> / <code>Message</code>) acrescido de <code>LogID</code>.
+        </p>
+
+        <!-- ===== Inputs ===== -->
+        <h2 class="gd-h2">Inputs</h2>
+        <p class="gd-lead">Corpo da requisição (JSON):</p>
+        <pre class="gd-code">{
+  <span class="tk-key">"LabelNoCage"</span><span class="tk-punc">:</span> <span class="tk-str">"0002675"</span>
+}</pre>
+
+        <h3 class="gd-h3">Campos de entrada</h3>
+        <table class="gd-api">
+          <thead>
+            <tr>
+              <th style="width:180px">Campo</th>
+              <th style="width:130px">Tipo</th>
+              <th style="width:90px">Obrigatório</th>
+              <th>Descrição</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-name">LabelNoCage</td>
+              <td class="col-type">string</td>
+              <td class="col-req">Sim</td>
+              <td class="col-desc">Número da etiqueta da gaiola a ser cancelada (ex.: <code>"0002675"</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- ===== Outputs ===== -->
+        <h2 class="gd-h2">Outputs</h2>
+        <p class="gd-lead">Envelope de resposta (JSON):</p>
+        <pre class="gd-code">{
+  <span class="tk-key">"Success"</span><span class="tk-punc">:</span> <span class="tk-bool">true</span><span class="tk-punc">,</span>
+  <span class="tk-key">"Message"</span><span class="tk-punc">:</span> <span class="tk-str">"Gaiola cancelada com sucesso."</span><span class="tk-punc">,</span>
+  <span class="tk-key">"LogID"</span><span class="tk-punc">:</span> <span class="tk-num">1561564</span>
+}</pre>
+
+        <h3 class="gd-h3">Campos de saída</h3>
+        <table class="gd-api">
+          <thead>
+            <tr>
+              <th style="width:180px">Campo</th>
+              <th style="width:130px">Tipo</th>
+              <th>Descrição</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-name">Success</td>
+              <td class="col-type">boolean</td>
+              <td class="col-desc">Indica se o cancelamento da gaiola foi executado com sucesso.</td>
+            </tr>
+            <tr>
+              <td class="col-name">Message</td>
+              <td class="col-type">string</td>
+              <td class="col-desc">Mensagem de retorno — confirmação em caso de sucesso ou detalhe do erro.</td>
+            </tr>
+            <tr>
+              <td class="col-name">LogID</td>
+              <td class="col-type">number</td>
+              <td class="col-desc">ID do registro de log gerado pela operação (ex.: <code>1561564</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="gd-h3">Notas</h3>
+        <ul class="gd-lead" style="padding-left:18px;margin-top:0">
+          <li><strong>Sem <code>Data</code>:</strong> esta API retorna apenas
+            <code>Success</code>, <code>Message</code> e <code>LogID</code>.</li>
+          <li><strong>Relação com <a class="gd-link" href="#GRD_API_CreateCage">GRD_API_CreateCage</a>:</strong>
+            cancela uma gaiola criada por ela, identificada pela etiqueta.</li>
         </ul>
       </section>
 

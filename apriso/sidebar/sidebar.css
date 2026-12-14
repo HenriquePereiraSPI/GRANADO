@@ -435,3 +435,73 @@ html.is-granado-mobile .sidebar {
 html.is-granado-mobile .sb-backdrop {
     display: block;
 }
+
+/* === MOBILE: leitura e toque no coletor/celular ===
+   Boas práticas: texto >= 16px, área de toque >= 48px, contraste maior,
+   peso 500 em fundo escuro e caixa alta com espaçamento menor.
+   Drawer mais largo para os rótulos maiores não quebrarem. */
+html.is-granado-mobile .sidebar {
+    width: 300px;
+    max-width: 88vw;
+}
+
+html.is-granado-mobile .sb-module-btn {
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: .04em;
+    color: rgba(253, 250, 241, .85);
+    min-height: 52px;
+    padding: 12px 18px;
+    gap: 14px;
+}
+
+html.is-granado-mobile .sb-module-btn.open,
+html.is-granado-mobile .sb-module-btn.active {
+    color: #FDFAF1;
+}
+
+html.is-granado-mobile .sb-module-btn .sb-ico {
+    font-size: 22px;
+    width: 26px;
+}
+
+html.is-granado-mobile .sb-module-btn .sb-arr {
+    font-size: 13px;
+}
+
+html.is-granado-mobile .sb-sub-list {
+    padding-left: 38px;
+}
+
+html.is-granado-mobile .sb-sub-item {
+    font-size: 16px;
+    color: rgba(253, 250, 241, .75);
+    min-height: 48px;
+    padding: 12px 14px;
+    line-height: 1.35;
+}
+
+html.is-granado-mobile .sb-sub-item.active {
+    color: var(--grn-ouro-claro);
+    padding-left: 13px;
+}
+
+html.is-granado-mobile .sb-name {
+    font-size: 16px;
+}
+
+html.is-granado-mobile .sb-sub {
+    font-size: 10px;
+}
+
+html.is-granado-mobile .sb-session {
+    font-size: 11px;
+}
+
+html.is-granado-mobile .sb-clock {
+    font-size: 20px;
+}
+
+html.is-granado-mobile .sb-date {
+    font-size: 11px;
+}

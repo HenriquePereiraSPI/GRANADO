@@ -6276,6 +6276,7 @@ export const SCREENS = {
 
         <div style="display:flex;gap:10px;margin-top:14px">
           <button class="btn btn-md btn-v" id="gaio-print-mae" onclick="gaioMoverTodosAbrir()">↔ Mover todos os itens</button>
+          <button type="button" class="btn btn-md btn-cancelar-pes" id="pgaio-del" onclick="gaioExcluirAtual()" title="Excluir a gaiola atual (somente vazia)">🗑 Excluir gaiola</button>
         </div>
       </div>
 
@@ -6582,6 +6583,47 @@ export const SCREENS = {
         gaioRenderTabela();
       }
 
+      // Exclui a gaiola ATUAL (a carregada pelo scan). Mesma regra do deletar:
+      // só é permitido com a gaiola vazia — com MPs, pede para movê-las antes.
+      // Após excluir, carrega a próxima gaiola da OP (ou nenhuma, se não sobrar).
+      function gaioExcluirAtual() {
+        if (GAIO_SEM_GAIOLA) return;
+        var sel = document.getElementById('pgaio-sel');
+        var gai = gaioSelId();
+        if (!sel || !gai) return;
+        var mps = (GAIO_MPS[gai] || []).length;
+        if (mps > 0) {
+          alert(
+            '⛔ Não é possível excluir ' + gai + '\\n\\n' +
+            'A gaiola ainda possui ' + mps + ' MP(s) associada(s).\\n' +
+            'Use "↔ Mover todos os itens" para esvaziá-la antes de excluir.'
+          );
+          return;
+        }
+        var ok = confirm(
+          '🗑 Excluir gaiola ' + gai + '?\\n\\n' +
+          '• A gaiola está vazia (0 MPs).\\n' +
+          '• A gaiola será removida desta OP.\\n' +
+          '• Operação registrada na trilha de auditoria.\\n\\n' +
+          'Confirmar?'
+        );
+        if (!ok) return;
+        delete GAIO_MPS[gai];
+        var opt = Array.from(sel.options).find(function (o) { return o.value === gai; });
+        if (opt) opt.remove();
+        sel.value = sel.options.length ? sel.options[0].value : '';
+        // Linha correspondente na tabela "Gaiolas Montadas" (se existir na tela).
+        var row = document.querySelector('#tbl-gaiolas-montadas tbody tr[data-gai="' + gai + '"]');
+        if (row) row.remove();
+        gaioRenderTabela();
+        var msg = document.getElementById('pgaio-scan-msg');
+        if (msg) {
+          msg.style.color = 'var(--verde)';
+          msg.innerHTML = '🗑 Gaiola <strong>' + gai + '</strong> excluída.' +
+            (sel.value ? ' Gaiola atual: <strong>' + sel.value + '</strong>' : ' Nenhuma gaiola restante nesta OP.');
+        }
+      }
+
       // Move a MP (por etiqueta) de uma gaiola para outra no modelo de dados.
       function gaioMoverNoModelo(origem, dest, etq) {
         var o = GAIO_MPS[origem], d = GAIO_MPS[dest];
@@ -6600,6 +6642,14 @@ export const SCREENS = {
         var scanBox = document.getElementById('pgaio-scan-box');
         if (scanEl) scanEl.disabled = GAIO_SEM_GAIOLA;
         if (scanBox) { scanBox.style.opacity = GAIO_SEM_GAIOLA ? '.5' : '1'; scanBox.style.pointerEvents = GAIO_SEM_GAIOLA ? 'none' : 'auto'; }
+        // Excluir gaiola atual: indisponível no modo "Sem gaiola" ou sem gaiola selecionada.
+        var delBtn = document.getElementById('pgaio-del');
+        if (delBtn) {
+          var semAlvo = GAIO_SEM_GAIOLA || !gai;
+          delBtn.disabled = semAlvo;
+          delBtn.style.opacity = semAlvo ? '.4' : '1';
+          delBtn.style.cursor = semAlvo ? 'not-allowed' : 'pointer';
+        }
         var msgEl = document.getElementById('pgaio-scan-msg');
         if (msgEl) msgEl.innerHTML = GAIO_SEM_GAIOLA ? 'Exibindo <strong>itens sem gaiola</strong>' : ('Gaiola atual: <strong>' + gai + '</strong>');
         var tb = document.querySelector('#tbl-gaiola-mps tbody');
