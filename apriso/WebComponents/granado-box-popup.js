@@ -38,11 +38,12 @@
                     Detectado automaticamente (nós com "children" / data.EquipmentTypeName).
                     Navegação em 2 níveis, com o mesmo funcionamento:
                       1) cards das PRODUCTION LINES (raízes) — clicar abre os workcenters;
+                         linha SEM filhos não navega: é selecionada direto;
                       2) cards dos WORKCENTERS da linha — clicar seleciona; a própria
                          linha (‹ ícone + nome, no topo) é o botão de voltar;
                          os EQUIPAMENTOS (todos os filhos do workcenter) vão no dropdown.
                     Mapeamento do nó -> card: label = título; icon "linha"/"sala"/"balanca"
-                    vira emoji (ou use um emoji direto); subtitle = nº de filhos; status =
+                    vira emoji (ou use um emoji direto); subtitle = nº de filhos (sem filhos = sem subtitle); status =
                     data.Status (STOPPED = "Parado"), cor = dot — só nos WORKCENTERS
                     (as Production Lines não exibem status). Campos do formato antigo
                     (title, subtitle, status, statusColor, disabled, selected) no nó têm
@@ -63,8 +64,8 @@
               No modo árvore o detail é SÓ:
                   {
                     ProductionLine,   // linha escolhida
-                    Workcenter,       // workcenter escolhido (= card)
-                    Equipment         // equipamento do dropdown, ou null (WC sem equipamentos)
+                    Workcenter,       // workcenter escolhido (= card), ou null (linha sem filhos)
+                    Equipment         // equipamento do dropdown, ou null (WC sem equipamentos / linha sem filhos)
                   }
                 cada um = { id, label, icon, data, metadata } — data = dados crus da API;
                 metadata = o do nó no input, ou null se não veio.
@@ -212,7 +213,7 @@ if (!customElements.get('granado-box-popup')) {
         id: n.id,
         icon: this._nodeIcon(n),
         title: this._has(n.title) ? n.title : (this._has(n.label) ? n.label : n.id),
-        subtitle: this._has(n.subtitle) ? n.subtitle : kids.length + ' ' + (kids.length === 1 ? palavras[0] : palavras[1]),
+        subtitle: this._has(n.subtitle) ? n.subtitle : (kids.length ? kids.length + ' ' + (kids.length === 1 ? palavras[0] : palavras[1]) : ''),
         status: this._has(n.status) ? n.status : (st ? (TREE_STATUS[st] || st) : ''),
         statusColor: this._has(n.statusColor) ? n.statusColor : ((semStatus ? '' : n.dot) || (st === 'STOPPED' ? STOPPED_COLOR : '')),
         disabled: n.disabled,
@@ -228,7 +229,8 @@ if (!customElements.get('granado-box-popup')) {
         if (this._kids(raw[i]).some((w) => w && this._bool(w.selected) && !this._bool(w.disabled))) return i;
       }
       for (let i = 0; i < raw.length; i++) {
-        if (raw[i] && this._bool(raw[i].selected) && !this._bool(raw[i].disabled)) return i;
+        // Linha sem filhos não abre: fica no nível das linhas, já selecionada (ver _render).
+        if (raw[i] && this._bool(raw[i].selected) && !this._bool(raw[i].disabled)) return this._kids(raw[i]).length ? i : null;
       }
       return null;
     }
@@ -240,7 +242,14 @@ if (!customElements.get('granado-box-popup')) {
       const pl = this._plIdx != null ? raw[this._plIdx] : null;
       if (!pl) {
         this._plIdx = null;
-        return { tree: true, level: 'pl', items: raw.map((n) => this._nodeCard(n || {}, ['workcenter', 'workcenters'], true)) };
+        const linhas = raw.map((n) => {
+          const card = this._nodeCard(n || {}, ['workcenter', 'workcenters'], true);
+          // Linha COM filhos navega; SEM filhos é selecionável direto.
+          card._navega = this._kids(n).length > 0;
+          if (card._navega) card.selected = false;
+          return card;
+        });
+        return { tree: true, level: 'pl', items: linhas };
       }
       const items = this._kids(pl).map((n) => {
         const card = this._nodeCard(n || {}, ['equipamento', 'equipamentos']);
@@ -286,10 +295,9 @@ if (!customElements.get('granado-box-popup')) {
       const items = view.items || [];
       const mobile = this._isMobile();
 
-      const vazio = view.level === 'wc' ? 'Nenhum workcenter nesta linha.' : 'Nenhuma opção para exibir.';
       const cards = items.length
         ? items.map((it, i) => this._card(it || {}, i, mobile)).join('')
-        : `<div style="grid-column:1/-1;border:1px dashed ${BORDER};border-radius:10px;padding:24px 16px;text-align:center;color:${TEXT3};font:12px/1.5 ${FONT}">${vazio}</div>`;
+        : `<div style="grid-column:1/-1;border:1px dashed ${BORDER};border-radius:10px;padding:24px 16px;text-align:center;color:${TEXT3};font:12px/1.5 ${FONT}">Nenhuma opção para exibir.</div>`;
 
       // Modo árvore: linha de navegação acima dos cards.
       let nav = '';
@@ -348,8 +356,6 @@ if (!customElements.get('granado-box-popup')) {
         `</div>`;
 
       this._bind();
-      // Árvore, nível das linhas: clicar navega — não há seleção nem Confirmar.
-      if (view.tree && view.level === 'pl') return;
       // Seleção: se ainda não houve escolha, pré-seleciona o 1º item com
       // selected:true (ignorando os disabled). Caso já haja seleção, re-aplica.
       if (this._selIdx == null) {
@@ -453,11 +459,11 @@ if (!customElements.get('granado-box-popup')) {
       if (confirm) confirm.addEventListener('click', function (ev) { self._confirm(ev); });
     }
 
-    // Árvore no nível das linhas: abre os workcenters da linha. Senão: seleciona o card.
+    // Árvore: linha com workcenters abre o subnível. Senão (inclusive linha sem filhos): seleciona o card.
     _onCardClick(idx) {
-      const v = this._curView || {};
-      if (v.tree && v.level === 'pl') {
-        if (this._bool(((v.items || [])[idx] || {}).disabled)) return;
+      const item = ((this._curView && this._curView.items) || [])[idx] || {};
+      if (item._navega) {
+        if (this._bool(item.disabled)) return;
         this._plIdx = idx;
         this._selIdx = null;
         this._render();
@@ -469,7 +475,6 @@ if (!customElements.get('granado-box-popup')) {
     _confirm(ev) {
       if (this._selIdx == null) return;
       const v = this._curView || {};
-      if (v.tree && v.level === 'pl') return;
       const items = v.items || [];
       const item = items[this._selIdx] || {};
       const equips = this._equipsOf(item);
@@ -485,9 +490,11 @@ if (!customElements.get('granado-box-popup')) {
 
       // Modo árvore: só os 3 níveis, cada um com as informações do próprio nó.
       if (v.tree) {
+        // Linha sem filhos selecionada direto -> Workcenter e Equipment = null.
+        const naLinha = v.level === 'pl';
         const treeDetail = {
-          ProductionLine: this._nodeInfo(v.pl),
-          Workcenter: this._nodeInfo(item._node),
+          ProductionLine: this._nodeInfo(naLinha ? item._node : v.pl),
+          Workcenter: naLinha ? null : this._nodeInfo(item._node),
           Equipment: equipamento ? this._nodeInfo(equipamento.node) : null
         };
         this._emitConfirm(treeDetail, ev);

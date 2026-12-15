@@ -13848,7 +13848,9 @@ g.data = [
           <code>ProductionLine</code>, <code>Workcenter</code> e <code>Equipment</code> — cada um
           <code>{ id, label, icon, data, metadata }</code>, com o <code>data</code> cru da API
           (ex.: <code>Equipment.data.ResourceName</code>). <code>Equipment</code> = <code>null</code> quando o
-          workcenter não tem equipamentos.
+          workcenter não tem equipamentos. Uma Production Line <strong>sem filhos</strong> não abre o subnível: é
+          <strong>selecionada direto</strong>, e o confirm vem com <code>Workcenter</code> e <code>Equipment</code> = <code>null</code>
+          (na demo, a linha <code>MD4</code>).
         </p>
         <div class="gd-demo" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
           <button class="gd-codebtn" type="button" aria-label="Ver código" title="Ver código" onclick="gdOpenSnip(this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></button>
@@ -13904,7 +13906,8 @@ g.data = [
               docBoxNo('100000133', 'MD3_SALA2', 'sala', 'Workcenter', 'RUNNING', 'MD3', [
                 docBoxNo('100000134', 'S3_MARTE', 'balanca', 'Scale', 'RUNNING', 'MD3_SALA2')
               ])
-            ])
+            ]),
+            docBoxNo('100000123', 'MD4', 'linha', 'Production Line', 'RUNNING', '', [])   // sem filhos: seleciona direto
           ];
           function docBoxArvore() {
             GranadoBoxPopup.show({
@@ -13915,7 +13918,7 @@ g.data = [
               onConfirm: function (d) {
                 console.log('[granado-box-popup] confirm:', d);
                 var s = document.getElementById('doc-box-tree-status');
-                if (s) s.textContent = '✅ ' + d.ProductionLine.label + ' › ' + d.Workcenter.label +
+                if (s) s.textContent = '✅ ' + d.ProductionLine.label + (d.Workcenter ? ' › ' + d.Workcenter.label : ' (sem workcenter)') +
                   (d.Equipment ? ' › ' + d.Equipment.label + ' (ResourceName ' + d.Equipment.data.ResourceName + ')' : ' (sem equipamento)');
               }
             });
@@ -13951,7 +13954,7 @@ g.data = [
                 console.log('[granado-box-popup] confirm (metadata):', d);
                 var s = document.getElementById('doc-box-tree-status');
                 if (s) s.textContent = '🏷️ PL ' + JSON.stringify(d.ProductionLine.metadata) +
-                  ' · WC ' + JSON.stringify(d.Workcenter.metadata) +
+                  ' · WC ' + (d.Workcenter ? JSON.stringify(d.Workcenter.metadata) : 'null') +
                   ' · EQ ' + (d.Equipment ? JSON.stringify(d.Equipment.metadata) : 'null');
               }
             });
@@ -13971,8 +13974,8 @@ g.data = [
       <span class="tk-comment">// d = { ProductionLine, Workcenter, Equipment }</span>
       <span class="tk-comment">// cada um = { id, label, icon, data, metadata }  (metadata = null se não veio no nó)</span>
       d.ProductionLine.label;                     <span class="tk-comment">// "MD1"</span>
-      d.Workcenter.label;                         <span class="tk-comment">// "MD1_SALA1"</span>
-      d.Workcenter.data.ResourceID;               <span class="tk-comment">// 100000115</span>
+      d.Workcenter &amp;&amp; d.Workcenter.label;         <span class="tk-comment">// "MD1_SALA1"  (Workcenter = null se a linha não tiver filhos)</span>
+      d.Workcenter &amp;&amp; d.Workcenter.data.ResourceID;   <span class="tk-comment">// 100000115</span>
       d.Equipment &amp;&amp; d.Equipment.data.ResourceName;   <span class="tk-comment">// balança escolhida (Equipment = null se o WC não tiver)</span>
     }
   });
@@ -14004,14 +14007,14 @@ g.data = [
     data: tree,
     onConfirm: <span class="tk-keyword">function</span> (d) {
       d.ProductionLine.metadata;   <span class="tk-comment">// { tipo: "LINHA", turno: "A" }</span>
-      d.Workcenter.metadata;       <span class="tk-comment">// { tipo: "SALA", checklist: "CHK-BAL-DIARIO" }</span>
+      d.Workcenter &amp;&amp; d.Workcenter.metadata;   <span class="tk-comment">// { tipo: "SALA", checklist: "CHK-BAL-DIARIO" }</span>
       d.Equipment &amp;&amp; d.Equipment.metadata;   <span class="tk-comment">// { tipo: "BALANCA", capacidadeKg: 30 }</span>
     }
   });
 <span class="tk-tag">&lt;/script&gt;</span></pre>
         <ul class="gd-lead" style="padding-left:18px;margin-top:0">
-          <li><strong>Card a partir do nó:</strong> <code>label</code> = título; <code>icon</code> <code>linha</code>/<code>sala</code>/<code>balanca</code> vira 🏭/🏬/⚖️; subtítulo = nº de filhos; status = <code>data.Status</code> (<code>STOPPED</code> = "Parado", na cor do <code>dot</code>) — <strong>só nos workcenters</strong>; as Production Lines não exibem status.</li>
-          <li><strong>Campos do formato normal no nó vencem:</strong> <code>title</code>, <code>subtitle</code>, <code>status</code>, <code>statusColor</code>, <code>metadata</code>, <code>disabled</code> e <code>selected</code> funcionam igual. O <code>metadata</code> de cada nível só vem preenchido se estiver no nó do input; caso contrário, <code>null</code>. <code>selected: true</code> num workcenter abre a linha dele já com ele selecionado.</li>
+          <li><strong>Card a partir do nó:</strong> <code>label</code> = título; <code>icon</code> <code>linha</code>/<code>sala</code>/<code>balanca</code> vira 🏭/🏬/⚖️; subtítulo = nº de filhos (sem filhos, não mostra subtítulo); status = <code>data.Status</code> (<code>STOPPED</code> = "Parado", na cor do <code>dot</code>) — <strong>só nos workcenters</strong>; as Production Lines não exibem status.</li>
+          <li><strong>Campos do formato normal no nó vencem:</strong> <code>title</code>, <code>subtitle</code>, <code>status</code>, <code>statusColor</code>, <code>metadata</code>, <code>disabled</code> e <code>selected</code> funcionam igual. O <code>metadata</code> de cada nível só vem preenchido se estiver no nó do input; caso contrário, <code>null</code>. <code>selected: true</code> num workcenter abre a linha dele já com ele selecionado; numa linha sem filhos, já a deixa selecionada.</li>
         </ul>
 
         <h2 class="gd-h2">API</h2>
@@ -14050,7 +14053,7 @@ g.data = [
             <tr><th style="width:150px">Evento</th><th style="width:260px">detail</th><th>Descrição</th></tr>
           </thead>
           <tbody>
-            <tr><td class="col-name">confirm</td><td class="col-type">{ index, id, icon, title, subtitle, status, metadata, equipamentos, equipamento }</td><td class="col-desc">Clique em Confirmar. <code>equipamento</code> = o <code>{ id, descricao }</code> escolhido no dropdown, ou <strong><code>null</code></strong> quando o card não tem equipamentos. Cancelar/✕/fora apenas fecham. <strong>Com a árvore:</strong> o <code>detail</code> é só <code>{ ProductionLine, Workcenter, Equipment }</code>, cada um <code>{ id, label, icon, data, metadata }</code> (<code>metadata</code> = <code>null</code> se não veio no nó); <code>Equipment</code> = <code>null</code> se o workcenter não tiver equipamentos.</td></tr>
+            <tr><td class="col-name">confirm</td><td class="col-type">{ index, id, icon, title, subtitle, status, metadata, equipamentos, equipamento }</td><td class="col-desc">Clique em Confirmar. <code>equipamento</code> = o <code>{ id, descricao }</code> escolhido no dropdown, ou <strong><code>null</code></strong> quando o card não tem equipamentos. Cancelar/✕/fora apenas fecham. <strong>Com a árvore:</strong> o <code>detail</code> é só <code>{ ProductionLine, Workcenter, Equipment }</code>, cada um <code>{ id, label, icon, data, metadata }</code> (<code>metadata</code> = <code>null</code> se não veio no nó); <code>Equipment</code> = <code>null</code> se o workcenter não tiver equipamentos; <code>Workcenter</code> e <code>Equipment</code> = <code>null</code> se a linha não tiver filhos.</td></tr>
           </tbody>
         </table>
 
