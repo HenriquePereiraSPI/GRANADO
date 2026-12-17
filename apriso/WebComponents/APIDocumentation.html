@@ -480,6 +480,7 @@
           <a class="gd-link" href="#GRD_API_GetWipOrderSimplified">GRD_API_GetWipOrderSimplified</a>
           <a class="gd-link" href="#GRD_API_GetWipOrderJDESimplified">GRD_API_GetWipOrderJDESimplified</a>
           <a class="gd-link" href="#GRD_API_CreateWipOrderCharacteristic">GRD_API_CreateWipOrderCharacteristic</a>
+          <a class="gd-link" href="#GRD_API_GetUnitCharacteristic">GRD_API_GetUnitCharacteristic</a>
           <a class="gd-link" href="#GRD_API_GetAllWeighLineDetail">GRD_API_GetAllWeighLineDetail</a>
           <a class="gd-link" href="#GRD_API_GetDefaultWorkcenterPrinter">GRD_API_GetDefaultWorkcenterPrinter</a>
           <a class="gd-link" href="#GRD_API_GetCurrentUserInformation">GRD_API_GetCurrentUserInformation</a>
@@ -5970,6 +5971,115 @@ poppins-700.woff2
             <code>Success</code>, <code>Message</code> e <code>LogID</code>.</li>
           <li><strong>Ordem sem gaiola:</strong> envie <code>Characteristic = "MARK_ORDER_AS_NO_CAGE"</code> com
             <code>CharacteristicValue = "1"</code>.</li>
+        </ul>
+      </section>
+
+      <!-- ============================================================
+           GRD_API_GetUnitCharacteristic
+           ============================================================ -->
+      <section id="GRD_API_GetUnitCharacteristic">
+        <h1 class="gd-h1" style="margin-top:24px"><code>GRD_API_GetUnitCharacteristic</code></h1>
+        <p class="gd-lead">
+          Recupera as <strong>características</strong> de uma unidade (<code>UnitID</code>). Permite buscar
+          uma característica, várias de uma vez ou todas.
+        </p>
+
+        <h2 class="gd-h2">Chamada</h2>
+        <div class="gd-endpoint">
+          <span class="gd-method">API</span>
+          <span class="gd-path">GRD_API_GetUnitCharacteristic</span>
+        </div>
+        <p class="gd-lead">
+          Operação de servidor invocada com um corpo JSON. Retorna o envelope padrão
+          (<code>Success</code> / <code>Message</code>) acrescido de <code>Characteristics</code>.
+        </p>
+
+        <!-- ===== Inputs ===== -->
+        <h2 class="gd-h2">Inputs</h2>
+        <p class="gd-lead">Corpo da requisição (JSON):</p>
+        <pre class="gd-code">{
+  <span class="tk-key">"UnitID"</span><span class="tk-punc">:</span> <span class="tk-str">"100005926"</span><span class="tk-punc">,</span>
+  <span class="tk-key">"Characteristic"</span><span class="tk-punc">:</span> <span class="tk-str">"-1"</span>
+}</pre>
+
+        <h3 class="gd-h3">Campos de entrada</h3>
+        <table class="gd-api">
+          <thead>
+            <tr>
+              <th style="width:180px">Campo</th>
+              <th style="width:130px">Tipo</th>
+              <th style="width:90px">Obrigatório</th>
+              <th>Descrição</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-name">UnitID</td>
+              <td class="col-type">string</td>
+              <td class="col-req">Sim</td>
+              <td class="col-desc">Identificador da unidade cujas características serão recuperadas (ex.: <code>"100005926"</code>).</td>
+            </tr>
+            <tr>
+              <td class="col-name">Characteristic</td>
+              <td class="col-type">string</td>
+              <td class="col-req">Sim</td>
+              <td class="col-desc">Característica(s) a buscar: um nome, vários separados por vírgula, ou <code>"-1"</code> = todas. Ver formatos abaixo.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="gd-h3">Formatos de <code>Characteristic</code></h3>
+        <table class="gd-api">
+          <thead><tr><th style="width:330px">Valor</th><th>Retorno</th></tr></thead>
+          <tbody>
+            <tr><td class="col-type">"MARK_ORDER_AS_NO_CAGE"</td><td class="col-desc">Somente essa característica.</td></tr>
+            <tr><td class="col-type">"MARK_ORDER_AS_NO_CAGE, PRODUCT_PRICE"</td><td class="col-desc">As características da lista (separadas por vírgula).</td></tr>
+            <tr><td class="col-type">"-1"</td><td class="col-desc">Todas as características da unidade.</td></tr>
+          </tbody>
+        </table>
+
+        <!-- ===== Outputs ===== -->
+        <h2 class="gd-h2">Outputs</h2>
+        <p class="gd-lead">Envelope de resposta (JSON):</p>
+        <pre class="gd-code">{
+  <span class="tk-key">"Success"</span><span class="tk-punc">:</span> <span class="tk-bool">true</span><span class="tk-punc">,</span>
+  <span class="tk-key">"Message"</span><span class="tk-punc">:</span> <span class="tk-str">"Características recuperadas com sucesso."</span><span class="tk-punc">,</span>
+  <span class="tk-key">"Characteristics"</span><span class="tk-punc">:</span> [
+    { <span class="tk-key">"UnitID"</span><span class="tk-punc">:</span> <span class="tk-str">"100005926"</span><span class="tk-punc">,</span> <span class="tk-key">"Characteristic"</span><span class="tk-punc">:</span> <span class="tk-str">"UCErrorAllowed4"</span><span class="tk-punc">,</span> <span class="tk-key">"CharacteristicValue"</span><span class="tk-punc">:</span> <span class="tk-str">"0.0015"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"CreatedBy"</span><span class="tk-punc">:</span> <span class="tk-str">"ivan"</span><span class="tk-punc">,</span> <span class="tk-key">"Active"</span><span class="tk-punc">:</span> <span class="tk-str">"True"</span> }<span class="tk-punc">,</span>
+    { <span class="tk-key">"UnitID"</span><span class="tk-punc">:</span> <span class="tk-str">"100005926"</span><span class="tk-punc">,</span> <span class="tk-key">"Characteristic"</span><span class="tk-punc">:</span> <span class="tk-str">"UCPortImetro"</span><span class="tk-punc">,</span> <span class="tk-key">"CharacteristicValue"</span><span class="tk-punc">:</span> <span class="tk-str">"207/07"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"CreatedBy"</span><span class="tk-punc">:</span> <span class="tk-str">"ivan"</span><span class="tk-punc">,</span> <span class="tk-key">"Active"</span><span class="tk-punc">:</span> <span class="tk-str">"True"</span> }<span class="tk-punc">,</span>
+    { <span class="tk-key">"UnitID"</span><span class="tk-punc">:</span> <span class="tk-str">"100005926"</span><span class="tk-punc">,</span> <span class="tk-key">"Characteristic"</span><span class="tk-punc">:</span> <span class="tk-str">"UCSerie"</span><span class="tk-punc">,</span> <span class="tk-key">"CharacteristicValue"</span><span class="tk-punc">:</span> <span class="tk-str">"13726978"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"CreatedBy"</span><span class="tk-punc">:</span> <span class="tk-str">"ivan"</span><span class="tk-punc">,</span> <span class="tk-key">"Active"</span><span class="tk-punc">:</span> <span class="tk-str">"True"</span> }
+  ]
+}</pre>
+
+        <h3 class="gd-h3">Campos de saída</h3>
+        <table class="gd-api">
+          <thead><tr><th style="width:210px">Campo</th><th style="width:150px">Tipo</th><th>Descrição</th></tr></thead>
+          <tbody>
+            <tr><td class="col-name">Success</td><td class="col-type">boolean</td><td class="col-desc">Indica se a consulta foi executada com sucesso.</td></tr>
+            <tr><td class="col-name">Message</td><td class="col-type">string</td><td class="col-desc">Mensagem de retorno — confirmação em caso de sucesso ou detalhe do erro.</td></tr>
+            <tr><td class="col-name">Characteristics</td><td class="col-type">array&lt;object&gt;</td><td class="col-desc">Características encontradas. Campos de cada item abaixo.</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="gd-h3">Campos de cada <code>Characteristics</code></h3>
+        <table class="gd-api">
+          <thead><tr><th style="width:210px">Campo</th><th style="width:150px">Tipo</th><th>Descrição</th></tr></thead>
+          <tbody>
+            <tr><td class="col-name">UnitID</td><td class="col-type">string</td><td class="col-desc">Identificador da unidade.</td></tr>
+            <tr><td class="col-name">Characteristic</td><td class="col-type">string</td><td class="col-desc">Nome da característica (ex.: <code>"UCErrorAllowed4"</code>, <code>"UCPortImetro"</code>, <code>"UCSerie"</code>).</td></tr>
+            <tr><td class="col-name">CharacteristicValue</td><td class="col-type">string</td><td class="col-desc">Valor da característica, sempre como texto (ex.: <code>"0.0015"</code>, <code>"207/07"</code>).</td></tr>
+            <tr><td class="col-name">CreatedBy</td><td class="col-type">string</td><td class="col-desc">Usuário que criou a característica (ex.: <code>"ivan"</code>).</td></tr>
+            <tr><td class="col-name">Active</td><td class="col-type">string (bool)</td><td class="col-desc">Indica se a característica está ativa (<code>"True"</code> / <code>"False"</code>).</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="gd-h3">Notas</h3>
+        <ul class="gd-lead" style="padding-left:18px;margin-top:0">
+          <li><strong><code>UnitID</code> de um equipamento:</strong> é devolvido no <code>EquipmentHeader</code> da
+            <a class="gd-link" href="#GRD_API_GetEquipmentInformation">GRD_API_GetEquipmentInformation</a>.</li>
         </ul>
       </section>
 
