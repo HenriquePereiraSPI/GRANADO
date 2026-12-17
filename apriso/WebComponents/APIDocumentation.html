@@ -25,6 +25,43 @@
       text-decoration: none;
     }
 
+    /* Topo fixo: as âncoras param abaixo dele. */
+    html { scroll-padding-top: 72px; }
+
+    /* Filtro do topo. Blindado c/ !important por causa do CSS global do Apriso. */
+    .gd-filter { position: relative; flex: 0 1 440px; margin-left: auto; }
+    .gd-filter input {
+      display: block !important;
+      width: 100% !important;
+      height: 36px !important;
+      margin: 0 !important;
+      box-sizing: border-box !important;
+      padding: 0 36px 0 12px !important;
+      border: 1px solid #D6CDA4 !important;
+      border-radius: 6px !important;
+      background: #FDFAF1 !important;
+      color: #103E20 !important;
+      font: 13px/1.4 'Lato', 'DejaVu Sans', Arial, sans-serif !important;
+    }
+    .gd-filter input:focus { outline: 2px solid #E3C766; outline-offset: 1px; }
+    .gd-filter button {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 28px !important;
+      height: 28px !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      background: none !important;
+      color: #5A6B5E !important;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .gd-filter-count { min-width: 96px; font-size: 12px; color: #C9DDC8; white-space: nowrap; }
+
     /* Sidebar */
     .gd-side a.gd-link {
       display: block;
@@ -327,6 +364,7 @@
     }
 
     @media (max-width: 820px) {
+      .gd-top-sub, .gd-filter-count { display: none; }
       .gd-grid2 { grid-template-columns: 1fr; }
     }
   </style>
@@ -336,17 +374,23 @@
 
   <!-- ============== Top bar ============== -->
   <header
-    style="background:#1C5C31;color:#FDFAF1;padding:14px 28px;display:flex;align-items:baseline;gap:14px;border-bottom:1px solid #103E20">
-    <div style="font-size:18px;font-weight:700">APIs Granado</div>
-    <div style="font-size:12px;color:#C9DDC8;letter-spacing:.04em">Documentação · APIs de servidor (Apriso)</div>
+    style="background:#1C5C31;color:#FDFAF1;padding:0 28px;height:56px;box-sizing:border-box;display:flex;align-items:center;gap:14px;border-bottom:1px solid #103E20;position:sticky;top:0;z-index:50">
+    <div style="font-size:18px;font-weight:700;white-space:nowrap">APIs Granado</div>
+    <div class="gd-top-sub" style="font-size:12px;color:#C9DDC8;letter-spacing:.04em">Documentação · APIs de servidor (Apriso)</div>
+    <div class="gd-filter">
+      <input id="gd-filter" type="text" autocomplete="off" spellcheck="false" aria-label="Filtrar APIs"
+        placeholder="Filtrar por API, categoria ou campo (ex.: LabelNoCage)">
+      <button id="gd-filter-clear" type="button" title="Limpar filtro" aria-label="Limpar filtro" style="display:none">✕</button>
+    </div>
+    <div id="gd-filter-count" class="gd-filter-count" aria-live="polite"></div>
   </header>
 
   <!-- ============== Layout (sidebar + main) ============== -->
-  <div style="display:flex;align-items:flex-start;min-height:calc(100vh - 49px)">
+  <div style="display:flex;align-items:flex-start;min-height:calc(100vh - 56px)">
 
     <!-- ===== Sidebar ===== -->
     <nav class="gd-side"
-      style="width:260px;flex-shrink:0;position:sticky;top:0;height:calc(100vh - 49px);overflow-y:auto;background:#F8F1D8;border-right:1px solid #D6CDA4;padding:18px 0 32px">
+      style="width:260px;flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;background:#F8F1D8;border-right:1px solid #D6CDA4;padding:18px 0 32px">
 
       <div class="gd-cat">
         <button class="gd-cat-toggle" aria-expanded="false" onclick="gdToggleCat(this)">
@@ -435,6 +479,7 @@
           <a class="gd-link" href="#GRD_API_GetCage">GRD_API_GetCage</a>
           <a class="gd-link" href="#GRD_API_GetWipOrderSimplified">GRD_API_GetWipOrderSimplified</a>
           <a class="gd-link" href="#GRD_API_GetWipOrderJDESimplified">GRD_API_GetWipOrderJDESimplified</a>
+          <a class="gd-link" href="#GRD_API_CreateWipOrderCharacteristic">GRD_API_CreateWipOrderCharacteristic</a>
           <a class="gd-link" href="#GRD_API_GetAllWeighLineDetail">GRD_API_GetAllWeighLineDetail</a>
           <a class="gd-link" href="#GRD_API_GetDefaultWorkcenterPrinter">GRD_API_GetDefaultWorkcenterPrinter</a>
           <a class="gd-link" href="#GRD_API_GetCurrentUserInformation">GRD_API_GetCurrentUserInformation</a>
@@ -480,6 +525,8 @@
 
     <!-- ===== Main content ===== -->
     <main style="flex:1;min-width:0;padding:32px 40px 80px;max-width:980px">
+
+      <p id="gd-filter-empty" class="gd-lead" style="display:none">Nenhuma API encontrada para esse filtro.</p>
 
       <!-- ===== Intro ===== -->
       <section style="margin-bottom:8px">
@@ -5819,6 +5866,114 @@ poppins-700.woff2
       </section>
 
       <!-- ============================================================
+           GRD_API_CreateWipOrderCharacteristic
+           ============================================================ -->
+      <section id="GRD_API_CreateWipOrderCharacteristic">
+        <h1 class="gd-h1" style="margin-top:24px"><code>GRD_API_CreateWipOrderCharacteristic</code></h1>
+        <p class="gd-lead">
+          Grava uma <strong>característica</strong> (par <code>Characteristic</code> /
+          <code>CharacteristicValue</code>) em uma ordem (<code>WipOrderNo</code>) — ex.: marcar a ordem
+          como <strong>sem gaiola</strong> com <code>MARK_ORDER_AS_NO_CAGE</code>.
+        </p>
+
+        <h2 class="gd-h2">Chamada</h2>
+        <div class="gd-endpoint">
+          <span class="gd-method">API</span>
+          <span class="gd-path">GRD_API_CreateWipOrderCharacteristic</span>
+        </div>
+        <p class="gd-lead">
+          Operação de servidor invocada com um corpo JSON. Retorna o envelope padrão
+          (<code>Success</code> / <code>Message</code>) acrescido de <code>LogID</code>.
+        </p>
+
+        <!-- ===== Inputs ===== -->
+        <h2 class="gd-h2">Inputs</h2>
+        <p class="gd-lead">Corpo da requisição (JSON):</p>
+        <pre class="gd-code">{
+  <span class="tk-key">"Characteristic"</span><span class="tk-punc">:</span> <span class="tk-str">"MARK_ORDER_AS_NO_CAGE"</span><span class="tk-punc">,</span>
+  <span class="tk-key">"CharacteristicValue"</span><span class="tk-punc">:</span> <span class="tk-str">"1"</span><span class="tk-punc">,</span>
+  <span class="tk-key">"WipOrderNo"</span><span class="tk-punc">:</span> <span class="tk-str">"639654"</span>
+}</pre>
+
+        <h3 class="gd-h3">Campos de entrada</h3>
+        <table class="gd-api">
+          <thead>
+            <tr>
+              <th style="width:180px">Campo</th>
+              <th style="width:130px">Tipo</th>
+              <th style="width:90px">Obrigatório</th>
+              <th>Descrição</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-name">Characteristic</td>
+              <td class="col-type">string</td>
+              <td class="col-req">Sim</td>
+              <td class="col-desc">Nome da característica a gravar (ex.: <code>"MARK_ORDER_AS_NO_CAGE"</code>).</td>
+            </tr>
+            <tr>
+              <td class="col-name">CharacteristicValue</td>
+              <td class="col-type">string</td>
+              <td class="col-req">Sim</td>
+              <td class="col-desc">Valor da característica, sempre como texto (ex.: <code>"1"</code>).</td>
+            </tr>
+            <tr>
+              <td class="col-name">WipOrderNo</td>
+              <td class="col-type">string</td>
+              <td class="col-req">Sim</td>
+              <td class="col-desc">Número da ordem que recebe a característica (ex.: <code>"639654"</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- ===== Outputs ===== -->
+        <h2 class="gd-h2">Outputs</h2>
+        <p class="gd-lead">Envelope de resposta (JSON):</p>
+        <pre class="gd-code">{
+  <span class="tk-key">"Success"</span><span class="tk-punc">:</span> <span class="tk-bool">true</span><span class="tk-punc">,</span>
+  <span class="tk-key">"Message"</span><span class="tk-punc">:</span> <span class="tk-str">"Característica criada com sucesso."</span><span class="tk-punc">,</span>
+  <span class="tk-key">"LogID"</span><span class="tk-punc">:</span> <span class="tk-num">515615</span>
+}</pre>
+
+        <h3 class="gd-h3">Campos de saída</h3>
+        <table class="gd-api">
+          <thead>
+            <tr>
+              <th style="width:180px">Campo</th>
+              <th style="width:130px">Tipo</th>
+              <th>Descrição</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-name">Success</td>
+              <td class="col-type">boolean</td>
+              <td class="col-desc">Indica se a característica foi gravada com sucesso.</td>
+            </tr>
+            <tr>
+              <td class="col-name">Message</td>
+              <td class="col-type">string</td>
+              <td class="col-desc">Mensagem de retorno — confirmação em caso de sucesso ou detalhe do erro.</td>
+            </tr>
+            <tr>
+              <td class="col-name">LogID</td>
+              <td class="col-type">number</td>
+              <td class="col-desc">ID do registro de log gerado pela operação (ex.: <code>515615</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="gd-h3">Notas</h3>
+        <ul class="gd-lead" style="padding-left:18px;margin-top:0">
+          <li><strong>Sem <code>Data</code>:</strong> esta API retorna apenas
+            <code>Success</code>, <code>Message</code> e <code>LogID</code>.</li>
+          <li><strong>Ordem sem gaiola:</strong> envie <code>Characteristic = "MARK_ORDER_AS_NO_CAGE"</code> com
+            <code>CharacteristicValue = "1"</code>.</li>
+        </ul>
+      </section>
+
+      <!-- ============================================================
            GRD_API_GetAllWeighLineDetail
            ============================================================ -->
       <section id="GRD_API_GetAllWeighLineDetail">
@@ -8278,6 +8433,90 @@ poppins-700.woff2
         gdToggleCat(toggle);
       }
     });
+
+    // Filtro do topo: filtra a sidebar e o conteúdo por nome da API, categoria
+    // e nomes de campos (1ª coluna das tabelas). Várias palavras = todas precisam bater.
+    (function () {
+      var input = document.getElementById('gd-filter');
+      var limpar = document.getElementById('gd-filter-clear');
+      var contador = document.getElementById('gd-filter-count');
+      var vazio = document.getElementById('gd-filter-empty');
+      var secoes = [].slice.call(document.querySelectorAll('main > section'));
+      var ativo = false;
+
+      function norm(t) {
+        return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      }
+
+      var cats = [].map.call(document.querySelectorAll('.gd-side .gd-cat'), function (el) {
+        var toggle = el.querySelector('.gd-cat-toggle');
+        var nomeCat = toggle.textContent.replace('▸', '').trim();
+        var links = [].map.call(el.querySelectorAll('a.gd-link'), function (a) {
+          var secao = document.getElementById((a.getAttribute('href') || '').slice(1));
+          var partes = [nomeCat, a.textContent];
+          if (secao) {
+            var h1 = secao.querySelector('.gd-h1');
+            if (h1) partes.push(h1.textContent);
+            [].forEach.call(secao.querySelectorAll('td.col-name'), function (td) { partes.push(td.textContent); });
+          }
+          return { a: a, secao: secao, texto: norm(partes.join(' ')) };
+        });
+        return { el: el, toggle: toggle, links: links, aberta: false };
+      });
+
+      function abrir(cat, sim) {
+        if ((cat.toggle.getAttribute('aria-expanded') === 'true') !== sim) gdToggleCat(cat.toggle);
+      }
+
+      function filtrar() {
+        var termos = norm(input.value).split(/\s+/).filter(Boolean);
+        var filtrando = termos.length > 0;
+        if (!filtrando && !ativo) { limpar.style.display = input.value ? '' : 'none'; return; }
+
+        var visiveis = [], total = 0, achados = 0;
+        cats.forEach(function (cat) {
+          if (filtrando && !ativo) cat.aberta = cat.toggle.getAttribute('aria-expanded') === 'true';
+          var n = 0;
+          cat.links.forEach(function (l) {
+            var ok = termos.every(function (t) { return l.texto.indexOf(t) >= 0; });
+            l.a.style.display = ok ? '' : 'none';
+            if (ok) { n++; if (l.secao) visiveis.push(l.secao); }
+          });
+          total += cat.links.length;
+          achados += n;
+          cat.el.style.display = n ? '' : 'none';
+          abrir(cat, filtrando ? n > 0 : cat.aberta);   // ao limpar, volta como estava
+        });
+        secoes.forEach(function (s) {
+          s.style.display = !filtrando || visiveis.indexOf(s) >= 0 ? '' : 'none';
+        });
+
+        ativo = filtrando;
+        limpar.style.display = input.value ? '' : 'none';
+        contador.textContent = filtrando ? achados + ' de ' + total : '';
+        vazio.style.display = filtrando && !achados ? '' : 'none';
+        window.scrollTo(0, 0);
+      }
+
+      function limparFiltro() { input.value = ''; filtrar(); }
+
+      input.addEventListener('input', filtrar);
+      input.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') limparFiltro();
+        if (ev.key === 'Enter') ev.preventDefault();   // não submete o <form> do Apriso
+      });
+      limpar.addEventListener('click', function () { limparFiltro(); input.focus(); });
+
+      // Link interno para uma API escondida pelo filtro: limpa o filtro antes de navegar.
+      document.addEventListener('click', function (ev) {
+        var a = ev.target.closest && ev.target.closest('a[href^="#"]');
+        var alvo = a && document.getElementById(a.getAttribute('href').slice(1));
+        var secao = alvo && alvo.closest('main > section');
+        if (secao && secao.style.display === 'none') limparFiltro();
+      });
+
+      if (input.value) filtrar();   // navegador restaurou o texto ao recarregar
+    })();
   </script>
 
 </body>
