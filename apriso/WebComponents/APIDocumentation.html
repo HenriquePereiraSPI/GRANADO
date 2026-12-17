@@ -5207,7 +5207,8 @@ poppins-700.woff2
     <span class="tk-key">"ProductSKUResult"</span><span class="tk-punc">:</span> <span class="tk-str">"S1249B"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductDescriptionResult"</span><span class="tk-punc">:</span> <span class="tk-str">"PERFUME VINT JARDIM REAL"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductLotResult"</span><span class="tk-punc">:</span> <span class="tk-str">"5862/2025"</span><span class="tk-punc">,</span>
     <span class="tk-key">"OrderQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"350.0000000000"</span><span class="tk-punc">,</span> <span class="tk-key">"ExpectedStartDate"</span><span class="tk-punc">:</span> <span class="tk-str">"5/18/2026 12:00:00 AM"</span><span class="tk-punc">,</span> <span class="tk-key">"ReleaseDate"</span><span class="tk-punc">:</span> <span class="tk-str">"8/4/2025 12:00:00 AM"</span><span class="tk-punc">,</span>
     <span class="tk-key">"ActualStartDate"</span><span class="tk-punc">:</span> <span class="tk-str">"7/31/2026 12:44:35 PM"</span><span class="tk-punc">,</span> <span class="tk-key">"ActualCompletionDate"</span><span class="tk-punc">:</span> <span class="tk-str">"1/1/1900 12:00:00 AM"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductUOMResult"</span><span class="tk-punc">:</span> <span class="tk-str">"KG"</span><span class="tk-punc">,</span>
-    <span class="tk-key">"WipOrderStatus"</span><span class="tk-punc">:</span> <span class="tk-str">"Started"</span><span class="tk-punc">,</span> <span class="tk-key">"ReleasedFacility"</span><span class="tk-punc">:</span> <span class="tk-str">"Pesagem"</span><span class="tk-punc">,</span> <span class="tk-key">"CreatedOn"</span><span class="tk-punc">:</span> <span class="tk-str">"7/29/2026 1:30:13 PM"</span><span class="tk-punc">,</span> <span class="tk-key">"WipOrderActive"</span><span class="tk-punc">:</span> <span class="tk-str">"True"</span>
+    <span class="tk-key">"WipOrderStatus"</span><span class="tk-punc">:</span> <span class="tk-str">"Started"</span><span class="tk-punc">,</span> <span class="tk-key">"ReleasedFacility"</span><span class="tk-punc">:</span> <span class="tk-str">"Pesagem"</span><span class="tk-punc">,</span> <span class="tk-key">"CreatedOn"</span><span class="tk-punc">:</span> <span class="tk-str">"7/29/2026 1:30:13 PM"</span><span class="tk-punc">,</span> <span class="tk-key">"WipOrderActive"</span><span class="tk-punc">:</span> <span class="tk-str">"True"</span><span class="tk-punc">,</span>
+    <span class="tk-key">"WipOrderUnitID"</span><span class="tk-punc">:</span> <span class="tk-str">"100066931"</span>
   }<span class="tk-punc">,</span>
   <span class="tk-key">"WipOrderOperation"</span><span class="tk-punc">:</span> [ { <span class="tk-key">"OperationNo"</span><span class="tk-punc">:</span> <span class="tk-str">"1.00"</span> } ]<span class="tk-punc">,</span>
   <span class="tk-key">"WipOrderComponent"</span><span class="tk-punc">:</span> [
@@ -5280,6 +5281,7 @@ poppins-700.woff2
             <tr><td class="col-name">ReleasedFacility</td><td class="col-type">string</td><td class="col-desc">Facility/etapa em que a ordem foi liberada (ex.: <code>"Pesagem"</code>).</td></tr>
             <tr><td class="col-name">CreatedOn</td><td class="col-type">string (data/hora)</td><td class="col-desc">Data/hora de criação da ordem.</td></tr>
             <tr><td class="col-name">WipOrderActive</td><td class="col-type">string (bool)</td><td class="col-desc">Indica se a ordem está ativa (<code>"True"</code> / <code>"False"</code>).</td></tr>
+            <tr><td class="col-name">WipOrderUnitID</td><td class="col-type">string</td><td class="col-desc">Identificador da unidade (<code>UnitID</code>) da ordem (ex.: <code>"100066931"</code>). Use-o na <a class="gd-link" href="#GRD_API_GetUnitCharacteristic">GRD_API_GetUnitCharacteristic</a> para buscar as características da ordem.</td></tr>
           </tbody>
         </table>
 
@@ -6080,6 +6082,8 @@ poppins-700.woff2
         <ul class="gd-lead" style="padding-left:18px;margin-top:0">
           <li><strong><code>UnitID</code> de um equipamento:</strong> é devolvido no <code>EquipmentHeader</code> da
             <a class="gd-link" href="#GRD_API_GetEquipmentInformation">GRD_API_GetEquipmentInformation</a>.</li>
+          <li><strong><code>UnitID</code> de uma ordem:</strong> é o <code>WipOrderUnitID</code> do <code>WipOrderHeader</code> da
+            <a class="gd-link" href="#GRD_API_GetWipOrder">GRD_API_GetWipOrder</a>.</li>
         </ul>
       </section>
 
