@@ -116,14 +116,12 @@ export const MODULES = [
     label: 'Dev-Tools',
     icon: '🛠️',
     items: [
-      // Tela React (rota interna) — sem href.
-      { id: 'dev-apimanager',     label: '📡 API Manager' },
       // Itens com `href` abrem um HTML estatico em nova aba (nao sao rotas React).
+      { id: 'dev-api',            label: '📄 API',             href: '/apriso/WebComponents/APIDocumentation.html' },
       { id: 'dev-components',     label: '🧩 Components',      href: '/apriso/WebComponents/ComponentsExample.html' },
       { id: 'dev-components-doc', label: '📄 ComponentsDoc',   href: '/apriso/WebComponents/ComponentsDocumentation.html' },
       { id: 'dev-charts',         label: '📊 Charts',          href: '/apriso/WebComponents/ComponentsChart.html' },
       { id: 'dev-charts-doc',     label: '📄 ChartsDoc',       href: '/apriso/WebComponents/ComponentsChartDocumentation.html' },
-      { id: 'dev-api',            label: '📄 API',             href: '/apriso/WebComponents/APIDocumentation.html' },
       { id: 'dev-grd-doc',        label: '📄 ComponentsGRD',   href: '/apriso/WebComponentsGranado/ComponentsDocumentationGRD.html' },
     ],
   },

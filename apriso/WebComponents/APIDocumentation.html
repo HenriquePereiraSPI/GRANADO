@@ -25,11 +25,18 @@
       text-decoration: none;
     }
 
-    /* Topo fixo: as âncoras param abaixo dele. */
-    html { scroll-padding-top: 72px; }
-
-    /* Filtro do topo. Blindado c/ !important por causa do CSS global do Apriso. */
-    .gd-filter { position: relative; flex: 0 1 440px; margin-left: auto; }
+    /* Filtro no topo da sidebar (fixo ao rolar o menu).
+       Blindado c/ !important por causa do CSS global do Apriso. */
+    .gd-filter-box {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #F8F1D8;
+      padding: 14px 12px 10px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #E5DDC8;
+    }
+    .gd-filter { position: relative; }
     .gd-filter input {
       display: block !important;
       width: 100% !important;
@@ -60,7 +67,8 @@
       line-height: 1;
       cursor: pointer;
     }
-    .gd-filter-count { min-width: 96px; font-size: 12px; color: #C9DDC8; white-space: nowrap; }
+    .gd-filter-count { margin-top: 6px; font-size: 11px; color: #8A9E8E; }
+    .gd-filter-count:empty { display: none; }
 
     /* Sidebar */
     .gd-side a.gd-link {
@@ -364,8 +372,7 @@
     }
 
     @media (max-width: 820px) {
-      .gd-top-sub, .gd-filter-count { display: none; }
-      .gd-grid2 { grid-template-columns: 1fr; }
+            .gd-grid2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -374,23 +381,27 @@
 
   <!-- ============== Top bar ============== -->
   <header
-    style="background:#1C5C31;color:#FDFAF1;padding:0 28px;height:56px;box-sizing:border-box;display:flex;align-items:center;gap:14px;border-bottom:1px solid #103E20;position:sticky;top:0;z-index:50">
-    <div style="font-size:18px;font-weight:700;white-space:nowrap">APIs Granado</div>
-    <div class="gd-top-sub" style="font-size:12px;color:#C9DDC8;letter-spacing:.04em">Documentação · APIs de servidor (Apriso)</div>
-    <div class="gd-filter">
-      <input id="gd-filter" type="text" autocomplete="off" spellcheck="false" aria-label="Filtrar APIs"
-        placeholder="Filtrar por API, categoria ou campo (ex.: LabelNoCage)">
-      <button id="gd-filter-clear" type="button" title="Limpar filtro" aria-label="Limpar filtro" style="display:none">✕</button>
-    </div>
-    <div id="gd-filter-count" class="gd-filter-count" aria-live="polite"></div>
+    style="background:#1C5C31;color:#FDFAF1;padding:14px 28px;display:flex;align-items:baseline;gap:14px;border-bottom:1px solid #103E20">
+    <div style="font-size:18px;font-weight:700">APIs Granado</div>
+    <div style="font-size:12px;color:#C9DDC8;letter-spacing:.04em">Documentação · APIs de servidor (Apriso)</div>
   </header>
 
   <!-- ============== Layout (sidebar + main) ============== -->
-  <div style="display:flex;align-items:flex-start;min-height:calc(100vh - 56px)">
+  <div style="display:flex;align-items:flex-start;min-height:calc(100vh - 49px)">
 
     <!-- ===== Sidebar ===== -->
     <nav class="gd-side"
-      style="width:260px;flex-shrink:0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;background:#F8F1D8;border-right:1px solid #D6CDA4;padding:18px 0 32px">
+      style="width:260px;flex-shrink:0;position:sticky;top:0;height:calc(100vh - 49px);overflow-y:auto;background:#F8F1D8;border-right:1px solid #D6CDA4;padding:0 0 32px">
+
+      <div class="gd-filter-box">
+        <div class="gd-filter">
+          <input id="gd-filter" type="text" autocomplete="off" spellcheck="false" aria-label="Filtrar APIs"
+            placeholder="Filtrar API, categoria ou campo">
+          <button id="gd-filter-clear" type="button" title="Limpar filtro" aria-label="Limpar filtro" style="display:none">✕</button>
+        </div>
+        <div id="gd-filter-count" class="gd-filter-count" aria-live="polite"></div>
+      </div>
+
 
       <div class="gd-cat">
         <button class="gd-cat-toggle" aria-expanded="false" onclick="gdToggleCat(this)">
@@ -2740,25 +2751,28 @@ poppins-700.woff2
   <span class="tk-key">"Message"</span><span class="tk-punc">:</span> <span class="tk-str">"..."</span><span class="tk-punc">,</span>
   <span class="tk-key">"StockReturnLabels"</span><span class="tk-punc">:</span> [
     {
-      <span class="tk-key">"LabelNoOrigin"</span><span class="tk-punc">:</span> <span class="tk-str">"7204523"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductID"</span><span class="tk-punc">:</span> <span class="tk-str">"100012574"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductNo"</span><span class="tk-punc">:</span> <span class="tk-str">"M9651"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductSKU"</span><span class="tk-punc">:</span> <span class="tk-str">"M9651"</span><span class="tk-punc">,</span>
-      <span class="tk-key">"ProductDescription"</span><span class="tk-punc">:</span> <span class="tk-str">"EXTRATO CALÊNDULA"</span><span class="tk-punc">,</span> <span class="tk-key">"LotNo"</span><span class="tk-punc">:</span> <span class="tk-str">"0971125"</span><span class="tk-punc">,</span>
-      <span class="tk-key">"OriginalLabelQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"20.2800000000"</span><span class="tk-punc">,</span> <span class="tk-key">"WeighedQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"20.2800000000"</span><span class="tk-punc">,</span> <span class="tk-key">"DiffQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"0.0000000000"</span><span class="tk-punc">,</span> <span class="tk-key">"Status"</span><span class="tk-punc">:</span> <span class="tk-str">"PENDING"</span><span class="tk-punc">,</span>
-      <span class="tk-key">"StockReturnIntegratedDate"</span><span class="tk-punc">:</span> <span class="tk-str">"1/1/1900 12:00:00 AM"</span><span class="tk-punc">,</span> <span class="tk-key">"StockReturnUser"</span><span class="tk-punc">:</span> <span class="tk-str">""</span><span class="tk-punc">,</span> <span class="tk-key">"StockReturnNewLabel"</span><span class="tk-punc">:</span> <span class="tk-str">""</span><span class="tk-punc">,</span> <span class="tk-key">"CreatedOn"</span><span class="tk-punc">:</span> <span class="tk-str">"10/14/2026 10:14:29 AM"</span><span class="tk-punc">,</span>
-      <span class="tk-key">"Location"</span><span class="tk-punc">:</span> <span class="tk-str">""</span><span class="tk-punc">,</span> <span class="tk-key">"ExpirationDate"</span><span class="tk-punc">:</span> <span class="tk-str">"1/1/1900 12:00:00 AM"</span><span class="tk-punc">,</span> <span class="tk-key">"StockLocalQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"0"</span><span class="tk-punc">,</span> <span class="tk-key">"StockLocalReserved"</span><span class="tk-punc">:</span> <span class="tk-str">"0"</span>
+      <span class="tk-key">"LabelNoOrigin"</span><span class="tk-punc">:</span> <span class="tk-str">"7307044"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductID"</span><span class="tk-punc">:</span> <span class="tk-str">"100002326"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductNo"</span><span class="tk-punc">:</span> <span class="tk-str">"M0042"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductSKU"</span><span class="tk-punc">:</span> <span class="tk-str">"M0042"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"ProductDescription"</span><span class="tk-punc">:</span> <span class="tk-str">"GLICERINA (VEGETAL)"</span><span class="tk-punc">,</span> <span class="tk-key">"LotNo"</span><span class="tk-punc">:</span> <span class="tk-str">"1041225"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"OriginalLabelQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"84.8000000000"</span><span class="tk-punc">,</span> <span class="tk-key">"WeighedQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"82.1990000000"</span><span class="tk-punc">,</span> <span class="tk-key">"DiffQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"2.6010000000"</span><span class="tk-punc">,</span> <span class="tk-key">"Status"</span><span class="tk-punc">:</span> <span class="tk-str">"PENDING"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"StockReturnIntegratedDate"</span><span class="tk-punc">:</span> <span class="tk-str">"1/1/1900 12:00:00 AM"</span><span class="tk-punc">,</span> <span class="tk-key">"StockReturnUser"</span><span class="tk-punc">:</span> <span class="tk-str">""</span><span class="tk-punc">,</span> <span class="tk-key">"StockReturnNewLabel"</span><span class="tk-punc">:</span> <span class="tk-str">""</span><span class="tk-punc">,</span> <span class="tk-key">"CreatedOn"</span><span class="tk-punc">:</span> <span class="tk-str">"12/15/2026 6:42:57 PM"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"Location"</span><span class="tk-punc">:</span> <span class="tk-str">"PE2E01001"</span><span class="tk-punc">,</span> <span class="tk-key">"ExpirationDate"</span><span class="tk-punc">:</span> <span class="tk-str">"8/5/2030 12:00:00 AM"</span><span class="tk-punc">,</span> <span class="tk-key">"StockLocalQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"99999861.099"</span><span class="tk-punc">,</span> <span class="tk-key">"StockLocalReserved"</span><span class="tk-punc">:</span> <span class="tk-str">"0"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"ProductPrice"</span><span class="tk-punc">:</span> <span class="tk-str">"5.7946"</span><span class="tk-punc">,</span> <span class="tk-key">"LotTotalQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"14000"</span>
     }<span class="tk-punc">,</span>
     {
-      <span class="tk-key">"LabelNoOrigin"</span><span class="tk-punc">:</span> <span class="tk-str">"7244148"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductID"</span><span class="tk-punc">:</span> <span class="tk-str">"100012574"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductNo"</span><span class="tk-punc">:</span> <span class="tk-str">"M9651"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductSKU"</span><span class="tk-punc">:</span> <span class="tk-str">"M9651"</span><span class="tk-punc">,</span>
-      <span class="tk-key">"ProductDescription"</span><span class="tk-punc">:</span> <span class="tk-str">"EXTRATO CALÊNDULA"</span><span class="tk-punc">,</span> <span class="tk-key">"LotNo"</span><span class="tk-punc">:</span> <span class="tk-str">"0830325"</span><span class="tk-punc">,</span>
-      <span class="tk-key">"OriginalLabelQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"15.7000000000"</span><span class="tk-punc">,</span> <span class="tk-key">"WeighedQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"0.3000000000"</span><span class="tk-punc">,</span> <span class="tk-key">"DiffQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"15.4000000000"</span><span class="tk-punc">,</span> <span class="tk-key">"Status"</span><span class="tk-punc">:</span> <span class="tk-str">"PENDING"</span><span class="tk-punc">,</span>
-      <span class="tk-key">"StockReturnIntegratedDate"</span><span class="tk-punc">:</span> <span class="tk-str">"1/1/1900 12:00:00 AM"</span><span class="tk-punc">,</span> <span class="tk-key">"StockReturnUser"</span><span class="tk-punc">:</span> <span class="tk-str">""</span><span class="tk-punc">,</span> <span class="tk-key">"StockReturnNewLabel"</span><span class="tk-punc">:</span> <span class="tk-str">""</span><span class="tk-punc">,</span> <span class="tk-key">"CreatedOn"</span><span class="tk-punc">:</span> <span class="tk-str">"10/14/2026 9:00:34 AM"</span><span class="tk-punc">,</span>
-      <span class="tk-key">"Location"</span><span class="tk-punc">:</span> <span class="tk-str">""</span><span class="tk-punc">,</span> <span class="tk-key">"ExpirationDate"</span><span class="tk-punc">:</span> <span class="tk-str">"1/1/1900 12:00:00 AM"</span><span class="tk-punc">,</span> <span class="tk-key">"StockLocalQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"0"</span><span class="tk-punc">,</span> <span class="tk-key">"StockLocalReserved"</span><span class="tk-punc">:</span> <span class="tk-str">"0"</span>
+      <span class="tk-key">"LabelNoOrigin"</span><span class="tk-punc">:</span> <span class="tk-str">"7301200"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductID"</span><span class="tk-punc">:</span> <span class="tk-str">"100002326"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductNo"</span><span class="tk-punc">:</span> <span class="tk-str">"M0042"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductSKU"</span><span class="tk-punc">:</span> <span class="tk-str">"M0042"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"ProductDescription"</span><span class="tk-punc">:</span> <span class="tk-str">"GLICERINA (VEGETAL)"</span><span class="tk-punc">,</span> <span class="tk-key">"LotNo"</span><span class="tk-punc">:</span> <span class="tk-str">"1041225"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"OriginalLabelQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"50.0000000000"</span><span class="tk-punc">,</span> <span class="tk-key">"WeighedQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"27.6000000000"</span><span class="tk-punc">,</span> <span class="tk-key">"DiffQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"22.4000000000"</span><span class="tk-punc">,</span> <span class="tk-key">"Status"</span><span class="tk-punc">:</span> <span class="tk-str">"CANCELLED"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"StockReturnIntegratedDate"</span><span class="tk-punc">:</span> <span class="tk-str">"12/14/2026 2:56:57 PM"</span><span class="tk-punc">,</span> <span class="tk-key">"StockReturnUser"</span><span class="tk-punc">:</span> <span class="tk-str">"Eduardo Aguiar"</span><span class="tk-punc">,</span> <span class="tk-key">"StockReturnNewLabel"</span><span class="tk-punc">:</span> <span class="tk-str">"8306392"</span><span class="tk-punc">,</span> <span class="tk-key">"CreatedOn"</span><span class="tk-punc">:</span> <span class="tk-str">"12/7/2026 2:18:23 PM"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"Location"</span><span class="tk-punc">:</span> <span class="tk-str">""</span><span class="tk-punc">,</span> <span class="tk-key">"ExpirationDate"</span><span class="tk-punc">:</span> <span class="tk-str">"1/1/1900 12:00:00 AM"</span><span class="tk-punc">,</span> <span class="tk-key">"StockLocalQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"0"</span><span class="tk-punc">,</span> <span class="tk-key">"StockLocalReserved"</span><span class="tk-punc">:</span> <span class="tk-str">"0"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"ProductPrice"</span><span class="tk-punc">:</span> <span class="tk-str">"5.7946"</span><span class="tk-punc">,</span> <span class="tk-key">"LotTotalQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"0"</span>
     }<span class="tk-punc">,</span>
     {
-      <span class="tk-key">"LabelNoOrigin"</span><span class="tk-punc">:</span> <span class="tk-str">"7363949"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductID"</span><span class="tk-punc">:</span> <span class="tk-str">"100000307"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductNo"</span><span class="tk-punc">:</span> <span class="tk-str">"M50416"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductSKU"</span><span class="tk-punc">:</span> <span class="tk-str">"M50416"</span><span class="tk-punc">,</span>
-      <span class="tk-key">"ProductDescription"</span><span class="tk-punc">:</span> <span class="tk-str">"ALANTOINA PREMIUM"</span><span class="tk-punc">,</span> <span class="tk-key">"LotNo"</span><span class="tk-punc">:</span> <span class="tk-str">"0982225"</span><span class="tk-punc">,</span>
-      <span class="tk-key">"OriginalLabelQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"4.9000000000"</span><span class="tk-punc">,</span> <span class="tk-key">"WeighedQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"2.2500000000"</span><span class="tk-punc">,</span> <span class="tk-key">"DiffQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"2.6500000000"</span><span class="tk-punc">,</span> <span class="tk-key">"Status"</span><span class="tk-punc">:</span> <span class="tk-str">"PENDING"</span><span class="tk-punc">,</span>
-      <span class="tk-key">"StockReturnIntegratedDate"</span><span class="tk-punc">:</span> <span class="tk-str">"1/1/1900 12:00:00 AM"</span><span class="tk-punc">,</span> <span class="tk-key">"StockReturnUser"</span><span class="tk-punc">:</span> <span class="tk-str">""</span><span class="tk-punc">,</span> <span class="tk-key">"StockReturnNewLabel"</span><span class="tk-punc">:</span> <span class="tk-str">""</span><span class="tk-punc">,</span> <span class="tk-key">"CreatedOn"</span><span class="tk-punc">:</span> <span class="tk-str">"10/14/2026 4:39:58 PM"</span><span class="tk-punc">,</span>
-      <span class="tk-key">"Location"</span><span class="tk-punc">:</span> <span class="tk-str">"PE2E01001"</span><span class="tk-punc">,</span> <span class="tk-key">"ExpirationDate"</span><span class="tk-punc">:</span> <span class="tk-str">"3/18/2030 12:00:00 AM"</span><span class="tk-punc">,</span> <span class="tk-key">"StockLocalQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"99999997.55"</span><span class="tk-punc">,</span> <span class="tk-key">"StockLocalReserved"</span><span class="tk-punc">:</span> <span class="tk-str">"0"</span>
+      <span class="tk-key">"LabelNoOrigin"</span><span class="tk-punc">:</span> <span class="tk-str">"7301198"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductID"</span><span class="tk-punc">:</span> <span class="tk-str">"100002326"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductNo"</span><span class="tk-punc">:</span> <span class="tk-str">"M0042"</span><span class="tk-punc">,</span> <span class="tk-key">"ProductSKU"</span><span class="tk-punc">:</span> <span class="tk-str">"M0042"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"ProductDescription"</span><span class="tk-punc">:</span> <span class="tk-str">"GLICERINA (VEGETAL)"</span><span class="tk-punc">,</span> <span class="tk-key">"LotNo"</span><span class="tk-punc">:</span> <span class="tk-str">"1041225"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"OriginalLabelQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"95.0000000000"</span><span class="tk-punc">,</span> <span class="tk-key">"WeighedQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"87.6020000000"</span><span class="tk-punc">,</span> <span class="tk-key">"DiffQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"7.3980000000"</span><span class="tk-punc">,</span> <span class="tk-key">"Status"</span><span class="tk-punc">:</span> <span class="tk-str">"PENDING"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"StockReturnIntegratedDate"</span><span class="tk-punc">:</span> <span class="tk-str">"1/1/1900 12:00:00 AM"</span><span class="tk-punc">,</span> <span class="tk-key">"StockReturnUser"</span><span class="tk-punc">:</span> <span class="tk-str">""</span><span class="tk-punc">,</span> <span class="tk-key">"StockReturnNewLabel"</span><span class="tk-punc">:</span> <span class="tk-str">""</span><span class="tk-punc">,</span> <span class="tk-key">"CreatedOn"</span><span class="tk-punc">:</span> <span class="tk-str">"12/14/2026 1:11:12 PM"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"Location"</span><span class="tk-punc">:</span> <span class="tk-str">"PE2E01001"</span><span class="tk-punc">,</span> <span class="tk-key">"ExpirationDate"</span><span class="tk-punc">:</span> <span class="tk-str">"8/5/2030 12:00:00 AM"</span><span class="tk-punc">,</span> <span class="tk-key">"StockLocalQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"99999861.099"</span><span class="tk-punc">,</span> <span class="tk-key">"StockLocalReserved"</span><span class="tk-punc">:</span> <span class="tk-str">"0"</span><span class="tk-punc">,</span>
+      <span class="tk-key">"ProductPrice"</span><span class="tk-punc">:</span> <span class="tk-str">"5.7946"</span><span class="tk-punc">,</span> <span class="tk-key">"LotTotalQuantity"</span><span class="tk-punc">:</span> <span class="tk-str">"14000"</span>
     }
   ]
 }</pre>
@@ -2799,6 +2813,8 @@ poppins-700.woff2
             <tr><td class="col-name">ExpirationDate</td><td class="col-type">string (data/hora)</td><td class="col-desc">Data de validade do lote (ex.: <code>"3/18/2030 12:00:00 AM"</code>). <code>"1/1/1900 …"</code> = sem validade informada.</td></tr>
             <tr><td class="col-name">StockLocalQuantity</td><td class="col-type">string (número)</td><td class="col-desc">Quantidade em estoque na localização (<code>Location</code>).</td></tr>
             <tr><td class="col-name">StockLocalReserved</td><td class="col-type">string (número)</td><td class="col-desc">Quantidade reservada na localização (<code>Location</code>).</td></tr>
+            <tr><td class="col-name">ProductPrice</td><td class="col-type">string (número)</td><td class="col-desc">Preço unitário do material (ex.: <code>"5.7946"</code>).</td></tr>
+            <tr><td class="col-name">LotTotalQuantity</td><td class="col-type">string (número)</td><td class="col-desc">Quantidade total do lote (<code>LotNo</code>) em estoque (ex.: <code>"14000"</code>). <code>"0"</code> quando não há saldo do lote.</td></tr>
           </tbody>
         </table>
 
